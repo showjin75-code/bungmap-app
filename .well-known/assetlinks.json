@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.seoul_bungeoppang.twa",
+      "sha256_cert_fingerprints": [
+        "54:5F:18:81:07:5D:B4:2A:0F:D9:7D:32:7C:D9:1F:C2:16:95:C0:58:8A:2D:53:37:52:39:C5:69:85:68:DB:91"
+      ]
+    }
+  }
+]
