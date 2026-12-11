@@ -9,7 +9,8 @@
 |---|---|
 | `index.html` | 앱 화면 전체 (가게 데이터 `REAL`, 운영자 확인 기록 `VERIFY` 포함) |
 | `manifest.json` / `manifest.webmanifest` | 앱 이름·아이콘 정보 (홈 화면 설치용) |
-| `sw.js` | 오프라인 저장·업데이트 (고칠 때마다 맨 위 `VER` 숫자를 올립니다. 현재 `bungmap-v3`) |
+| `sw.js` | 오프라인 저장·업데이트 (고칠 때마다 맨 위 `VER` 숫자를 올립니다. 현재 `bungmap-v4`) |
+| `privacy.html` | 개인정보처리방침 (플레이 스토어 등록용 공개 주소: `/privacy.html`) |
 | `_headers` | Netlify 캐시 설정 (업데이트가 바로 반영되게) |
 | `icons/` | 앱 아이콘 |
 
@@ -21,8 +22,8 @@
 
 ## 이번 버전(2026-12-11 수정본) 변경점
 
-- 휴대폰이 다크 모드여도 지도·카드가 밝은 색으로 보이도록 고정 (`color-scheme: only light`)
-- `sw.js` 버전 `bungmap-v2` → `bungmap-v3` (설치된 앱도 새 화면으로 갱신)
+- 개인정보처리방침 `privacy.html` 추가, 앱 하단 개인정보 안내에서 링크
+- `sw.js` 버전 `bungmap-v3` → `bungmap-v4` (privacy.html 포함)
 
 ## 플레이스토어
 
