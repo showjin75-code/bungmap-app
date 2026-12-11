@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 붕어빵 지도</title>
+<meta name="description" content="서울 붕어빵 가게를 지도에서 찾고, 지나가다 영업 여부를 확인하세요.">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#c8261e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="붕어빵 지도">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;--bg:light-dark(#fff8ef,#1b1210);--ink:light-dark(#2b160c,#f6e9dc);--mute:light-dark(#7a5a48,#bfa592);--red:#c8261e;--gold:#e6a23c;--gold2:light-dark(#fff3dc,#3a2416);--card:light-dark(#ffffff,#26190f);--line:light-dark(#ecd9c3,#44301f);--land:light-dark(#fbf3e6,#2a1c13);--water:light-dark(#a9d6ea,#1e4252);--ok:#2f8a3e;--bad:#8b8b8b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(180deg,#d22e24,var(--red));color:#fff;padding:24px max(4vw,16px) 20px;position:relative}
+.finder{max-width:1440px;margin:26px auto 0;padding:0 max(4vw,16px)}
+.finder .box{background:var(--card);border:2px solid var(--red);border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:0 14px 30px -24px rgb(200 38 30/.7)}
+.finder h2{margin:0;font:400 22px/1.2 "Black Han Sans",sans-serif}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;align-items:stretch}
+.fby{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.big{font-size:18px;min-height:54px}
+.fby select{min-height:54px;font-weight:700;border-color:var(--red);padding:10px 8px}
+#meRow[hidden]{display:none}
+#locMsg{font-size:14px}
+.finder .note b{color:var(--red)}
+@media(max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.install,footer{max-width:1440px;margin:0 auto;padding:0 max(4vw,16px) 26px}
+.install .box{background:var(--gold2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.install h2,footer h2{margin:0 0 8px;font:400 20px/1.2 "Black Han Sans",sans-serif}
+.install h3{margin:10px 0 4px;font-size:15px}
+.install ol{margin:0;padding-left:20px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--mute)}
+footer p{margin:0 0 8px}footer b{color:var(--ink)}
+.vline{font-size:14px;margin:6px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vline .k{color:var(--mute)}
+.loc-ok{color:var(--ok);font-weight:700}.loc-ap{color:light-dark(#a0520a,#f3a35a);font-weight:700}
+.mine{font-size:13px;background:light-dark(#eef4ff,#1d2a40);border-radius:8px;padding:6px 10px;margin-top:8px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin-top:6px}.info dt{color:var(--mute)}.info dd{margin:0}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.share button{flex:1 1 120px}
+#rep textarea{font:14px/1.5 ui-monospace,Menlo,monospace}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#fff 0 22px,#f3d9c8 22px 23px,var(--red) 23px 45px)}
+.hrow h1{text-shadow:0 2px 0 rgb(74 36 20/.35)}
+.stats>div{background:rgb(255 255 255/.14);border-radius:14px;padding:8px 14px;min-width:84px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle at 14px 0,var(--red) 13px,transparent 14px) 0 0/28px 14px repeat-x}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;max-width:1280px;margin:auto}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 0;opacity:.92}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.stats b{display:block;font:400 28px/1 "Black Han Sans",sans-serif}
+.stats span{font-size:13px;opacity:.9}
+#installBtn{background:#fff;color:var(--red)}#installBtn[hidden]{display:none}
+main{max-width:1440px;margin:auto;padding:30px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:start}
+.mapbox{position:sticky;top:12px;background:var(--land);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -28px rgb(74 36 20/.55)}
+.fig{position:relative;height:min(82vh,800px);min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+.fig.adding>svg{cursor:crosshair}
+svg text{paint-order:stroke;stroke:var(--land);stroke-width:4px;font-family:"Noto Sans KR",sans-serif}
+.pin,.clu,.gu{cursor:pointer}.cin{transition:transform .18s ease-out}.clu:hover .cin,.clu:focus-visible .cin{transform:scale(1.22)}
+.clu:focus{outline:none}.clu:focus>circle:first-child{stroke:var(--ink)}
+#fcnt{position:absolute;left:10px;top:42px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 20px)}#fcnt[hidden]{display:none}#fcnt b{color:var(--red)}
+#back{position:absolute;top:10px;right:10px;min-height:38px;padding:7px 14px;font-size:14px}#back[hidden]{display:none}
+.pin:focus{outline:none}.pin:focus .fish{stroke:var(--ink);stroke-width:2.5}
+.maptip{position:absolute;left:12px;right:12px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.maptip[hidden]{display:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+aside{display:grid;gap:14px}
+.tools{display:grid;gap:10px}
+input,select,textarea{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 13px;font:500 14px "Noto Sans KR",sans-serif;min-height:36px;cursor:pointer;transition:background .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+button{font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px;box-shadow:0 2px 0 rgb(74 36 20/.25)}
+.btn.alt{background:var(--gold2);color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px);box-shadow:none}
+.list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;box-shadow:0 8px 20px -16px rgb(74 36 20/.45);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-1px);box-shadow:0 12px 24px -16px rgb(74 36 20/.55)}
+.card.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset,0 14px 28px -18px rgb(200 38 30/.6)}
+.card .way,.card .coord,.card .go{display:none}.card.sel .way{display:grid}.card.sel .coord,.card.sel .go{display:flex}
+.card .meta.note2{color:var(--ink);font-size:14px}
+.card h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{flex:none;margin-left:-4px}
+.favb{margin-left:auto;border:0;background:none;font:400 26px/1 system-ui,sans-serif;color:light-dark(#cdbba4,#6a5848);min-width:44px;min-height:44px;padding:0;cursor:pointer;transition:transform .15s}.favb:hover{transform:scale(1.15)}.favb.on{color:#ffb400;text-shadow:0 1px 0 #7a4f00}
+.tvb{font-size:12px;font-weight:700;color:#fff;background:#3b3bd1;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.t-old{background:color-mix(in srgb,var(--gold) 25%,transparent);color:light-dark(#8a5a10,#f3c06a)}
+.t-unc{background:#b3201a;color:#fff}
+.t-gone{background:color-mix(in srgb,var(--bad) 25%,transparent);color:var(--mute)}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 0}
+.fl{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.fl span{font-size:13px;background:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:999px;padding:1px 10px}
+.acts{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card.sel .acts{display:flex}
+.acts button{flex:1 1 120px}
+.locbar{background:var(--gold2);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}
+.dist{font-weight:700;color:var(--red);white-space:nowrap}
+.nv{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;color:#03a94d;text-decoration:none;min-height:32px}
+.nv:hover{text-decoration:underline}
+.nv b{background:#03c75a;color:#fff;border-radius:4px;padding:0 5px;font-size:12px}
+.nv.dg{color:#e8600a;margin-top:0}.nv.dg b{background:#ff6f0f}
+.coord{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.coord code{font:13px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--gold2);border-radius:6px;padding:2px 7px}
+.cp{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:2px 10px;min-height:30px;font-size:13px}
+#hud{position:absolute;top:10px;left:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font:12px ui-monospace,Menlo,monospace;color:var(--mute);pointer-events:none}
+.way{margin-top:10px;background:var(--gold2);border-radius:10px;padding:10px 12px;font-size:14px;display:grid;gap:4px}
+.way b{font-size:15px}
+.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.go a{flex:1 1 140px;text-align:center;text-decoration:none;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
+.go .kk{background:#fee500;color:#191919}
+.go .nvb{background:#03c75a;color:#fff}
+.go .gg{background:#fff;color:#1a73e8;border:1.5px solid #dadce0}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1.5px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+form.add{padding:22px;display:grid;gap:12px}
+form.add h2{font:400 26px/1.1 "Black Han Sans",sans-serif;margin:0}
+label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.pin.sel .fishg{animation:bob 1.2s ease-in-out infinite}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-top:22px}.mapbox{position:relative;top:0}.fig{height:min(74vh,105vw)}header{padding-top:24px}.stats>div{padding:6px 10px;min-width:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>서울 붕어빵 지도</h1>
+      <p class="sub">내 동네 붕어빵 가게를 찾고, 가기 전에 위치와 확인 기록을 보세요.</p>
+    </div>
+    <div class="stats" id="stats"><div><b>–</b><span>등록된 가게</span></div></div>
+  </div>
+</header>
+
+<section class="finder" aria-label="가게 찾기">
+  <div class="box">
+    <h2>내 동네 붕어빵 찾기</h2>
+    <div class="fgrid">
+      <button class="btn big" id="gpsBtn" type="button">📍 내 주변 찾기</button>
+      <div class="fby">
+        <select id="fgu" aria-label="구로 찾기"><option value="">구로 찾기</option></select>
+        <select id="stn" aria-label="역으로 찾기"><option value="">역으로 찾기</option></select>
+      </div>
+    </div>
+    <p class="note" id="locMsg">위치 권한을 허용하지 않아도 <b>구</b>나 <b>역</b>을 골라 바로 찾을 수 있어요.</p>
+    <div class="row" id="meRow" hidden style="align-items:center"><button class="cp" type="button" id="meClr" style="flex:0 0 auto">위치 지우기</button></div>
+  </div>
+</section>
+
+<main>
+  <section class="mapbox">
+    <div class="fig" id="fig"><svg id="map" role="group" aria-label="서울 붕어빵 가게 지도"></svg>
+      <div class="maptip" id="tip" hidden></div><div id="hud" hidden></div><button class="btn" id="back" type="button" hidden>← 서울 전체</button><div id="fcnt" hidden></div>
+    </div>
+    <div style="padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <div class="legend"><span style="font-weight:700">권역</span><span><i style="background:#ffd9d0"></i>도심권</span><span><i style="background:#e8dffb"></i>서북권</span><span><i style="background:#d4f0dc"></i>동북권</span><span><i style="background:#d3eafa"></i>서남권</span><span><i style="background:#fff0bd"></i>동남권</span><span style="flex-basis:100%;height:0"></span><span style="font-weight:700">붕어빵 옆 점</span><span><i style="background:var(--ok)"></i>7일 안에 판매 확인 기록</span><span><i style="background:var(--gold)"></i>확인 기록이 7일 넘음</span><span><i style="background:var(--bad)"></i>확인 때 안 팔고 있었음</span><span>점 없음: 확인 기록 없음</span><span>· 👑 방송·매체 인기 가게 · ★★ 요즘 뜨는 중 · ★ 새로 뜨는 곳 · 빨간 ‘확인 필요’: 인터넷에서도 최근 영업 정보를 못 찾은 곳</span><span>· 구 동그라미의 빨간 숫자 = 그 구에 등록된 가게 수 (조건을 걸면 ‘조건에 맞는 수/전체’). 누르면 그 구가 확대돼요</span></div>
+      <button class="btn" id="addBtn" type="button">+ 가게 제보하기</button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="locbar">
+      <div class="row" style="align-items:center">
+        <button class="btn alt" id="pickBtn" type="button">지도에서 내 위치 찍기</button>
+        <select id="rad" aria-label="반경"><option value="0">반경 제한 없음</option><option value="0.5">500m 안</option><option value="1">1km 안</option><option value="3" selected>3km 안</option><option value="5">5km 안</option></select>
+      </div>
+      <a class="nv" id="nvNear" href="https://map.naver.com/p/search/%EB%B6%95%EC%96%B4%EB%B9%B5" target="_blank" rel="noopener"><b>N</b>네이버지도에서 주변 붕어빵 검색</a>
+      <p class="note"><b style="color:#e8600a">당근</b> 이웃들이 올린 노점은 당근 앱 안에서만 볼 수 있어요: 당근 앱 → ‘동네지도’ 탭 → ‘붕어빵’ (당근이 겨울에만 여는 지도라 운영 시기는 달라질 수 있어요).</p>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="가게 이름, 동네, 역 이름 검색" aria-label="검색">
+      <div class="row">
+        <select id="gu" aria-label="구 선택"><option value="">서울 전체</option></select>
+        <select id="sort" aria-label="정렬">
+          <option value="name" selected>이름순</option>
+          <option value="dist">가까운순</option>
+          <option value="seen">최근 확인순</option>
+          <option value="new">최근 등록순</option>
+        </select>
+      </div>
+      <div class="chips" id="flv" aria-label="맛 필터"></div>
+      <div class="chips"><button class="chip" id="onlyOk" aria-pressed="false" type="button">판매 확인 기록 있는 곳</button><button class="chip" id="cardOk" aria-pressed="false" type="button">계좌이체·카드 가능</button><button class="chip" id="tvOk" aria-pressed="false" type="button">TV 출연</button><button class="chip" id="favOk" aria-pressed="false" type="button">★ 내 즐겨찾기</button><button class="chip" id="resetAll" type="button" style="border-style:dashed">↺ 전체 초기화 (조건·위치·반경·정렬)</button></div>
+    </div>
+    <p class="note" id="mode">불러오는 중…</p>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+
+<section class="install" id="install" aria-labelledby="instH">
+  <div class="box">
+    <h2 id="instH">📲 홈 화면에 설치하기</h2>
+    <p class="note">설치하면 홈 화면의 붕어빵 아이콘으로 앱처럼 바로 열려요. 설치하지 않아도 이 주소로 똑같이 쓸 수 있어요.</p>
+    <button class="btn" id="installBtn" type="button" hidden style="margin-top:8px">📲 지금 앱으로 설치</button>
+    <div class="two">
+      <div><h3>안드로이드 (갤럭시 등) · 크롬</h3><ol><li>크롬으로 이 주소를 열어요.</li><li>위 ‘지금 앱으로 설치’ 버튼을 누르거나, 크롬 오른쪽 위 메뉴(⋮) → ‘홈 화면에 추가’ 또는 ‘앱 설치’를 눌러요.</li><li>‘설치’를 누르면 홈 화면에 붕어빵 아이콘이 생겨요.</li></ol><p class="note">삼성 인터넷: 아래 메뉴(≡) → ‘현재 페이지 추가’ → ‘홈 화면’.</p></div>
+      <div><h3>아이폰 · 사파리</h3><ol><li>꼭 <b>사파리</b>로 이 주소를 열어요. 카카오톡 안에서 열렸다면 메뉴에서 ‘다른 브라우저로 열기’(사파리)를 골라요.</li><li>아래쪽 공유 버튼(네모에 위 화살표) → ‘홈 화면에 추가’를 눌러요.</li><li>오른쪽 위 ‘추가’를 누르면 끝이에요.</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>문의</b> · 이 지도 링크를 받은 카카오톡 대화방으로 알려 주세요. 가게 제보도 같은 곳으로 보내 주시면 운영자가 확인한 뒤 반영해요.</p>
+  <p><b>이용 안내</b> · 가게 정보는 기사·블로그·이웃 제보를 모은 참고 자료예요. 위치·가격·영업시간은 바뀔 수 있으니 방문 전에 확인해 주세요. ‘마지막 영업 확인’은 그 시각에 팔고 있었다는 기록일 뿐, 지금 영업 중이라는 뜻은 아니에요.</p>
+  <p><b>개인정보</b> · 내 위치는 이 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않아요. 즐겨찾기와 내 기록도 이 기기에만 저장되고, 브라우저 데이터를 지우면 함께 지워져요. 제보는 직접 복사해서 보낸 내용만 운영자에게 전달돼요. 길찾기 버튼을 누르면 카카오맵·네이버지도·구글지도로 이동하며, 그 뒤로는 각 서비스의 개인정보 처리방침을 따라요.</p>
+  <p>서울 붕어빵 지도</p>
+</footer>
+
+<dialog id="dlg">
+  <form class="add" id="addForm">
+    <h2 id="dlgTitle">붕어빵 가게 제보</h2>
+    <p class="note" id="pos">지도를 눌러 위치를 찍었어요.</p>
+    <div class="row"><label>위도<input id="f_lat" inputmode="decimal" required></label><label>경도<input id="f_lng" inputmode="decimal" required></label></div>
+    <label>가게 이름 또는 특징<input id="f_name" required maxlength="40" placeholder="예: 망원시장 입구 할머니 붕어빵"></label>
+    <div class="row">
+      <label>구<select id="f_gu" required></select></label>
+      <label>찾아가는 법<input id="f_spot" maxlength="60" placeholder="예: 합정역 7번 출구로 나와 편의점 옆"></label>
+    </div>
+    <label>맛 (여러 개 선택)</label>
+    <div class="chips" id="f_flv"></div>
+    <div class="row">
+      <label>가격<input id="f_price" maxlength="30" placeholder="예: 3개 2,000원"></label>
+      <label>영업 시간<input id="f_hours" maxlength="30" placeholder="예: 오후 2시~9시"></label>
+    </div>
+    <label>결제<select id="f_pay"><option>현금만</option><option>현금·계좌이체</option><option>카드 가능</option></select></label>
+    <label>한 줄 메모<textarea id="f_note" rows="2" maxlength="120" placeholder="예: 팥이 꼬리까지 꽉 차 있음, 일요일 휴무"></textarea></label>
+    <p class="note">이 앱은 제보를 서버로 보내지 않아요. 다음 화면에서 제보 내용을 복사해 카카오톡으로 보내 주세요.</p>
+    <div class="row"><button class="btn alt" type="button" id="cancel">취소</button><button class="btn" type="submit">다음: 제보 내용 만들기</button></div>
+  </form>
+</dialog>
+<dialog id="rep" aria-labelledby="repH">
+  <form class="add" id="repForm" onsubmit="return false">
+    <h2 id="repH">제보 내용 복사</h2>
+    <p class="note"><b>아직 운영자에게 전달되지 않았어요.</b> 이 앱은 제보를 서버로 보내지 않아요. 아래 ‘제보 내용 복사’를 누른 뒤, <b>이 지도 링크를 받은 카카오톡 대화방</b>에 붙여넣어 보내 주세요. 운영자가 확인한 뒤 지도에 반영해요.</p>
+    <label>방문 날짜·시간<input type="datetime-local" id="r_at"></label>
+      <label>판매 여부<select id="r_sale"><option>판매 중이었어요</option><option>오늘은 안 팔고 있었어요</option><option>노점·가게가 없어졌어요</option><option>잘 모르겠어요</option></select></label>
+    <label>가까운 역이나 위치 설명<input id="r_loc" maxlength="80" placeholder="예: 잠실새내역 4번 출구 나와 10m, 편의점 앞"></label>
+    <label>메모 (선택)<input id="r_memo" maxlength="80" placeholder="예: 3개 2,000원, 계좌이체 가능"></label>
+    <label>보낼 내용 미리보기<textarea id="r_txt" rows="9" readonly></textarea></label>
+    <div class="row"><button class="btn alt" type="button" id="r_close">닫기</button><button class="btn" type="button" id="r_copy">제보 내용 복사</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const GU=[["종로구",37.5735,126.979],["중구",37.5641,126.9979],["용산구",37.5324,126.9906],["성동구",37.5634,127.0369],["광진구",37.5385,127.0823],["동대문구",37.5744,127.0396],["중랑구",37.6063,127.0925],["성북구",37.5894,127.0167],["강북구",37.6396,127.0257],["도봉구",37.6688,127.0471],["노원구",37.6542,127.0768],["은평구",37.6027,126.9291],["서대문구",37.5791,126.9368],["마포구",37.5663,126.9019],["양천구",37.517,126.8665],["강서구",37.5509,126.8495],["구로구",37.4954,126.8874],["금천구",37.4569,126.8955],["영등포구",37.5264,126.8962],["동작구",37.5124,126.9393],["관악구",37.4784,126.9516],["서초구",37.4837,127.0324],["강남구",37.5172,127.0473],["송파구",37.5145,127.1059],["강동구",37.5301,127.1388]];
+const EDGE=[[37.701,127.01],[37.69,127.08],[37.64,127.115],[37.585,127.12],[37.56,127.185],[37.51,127.18],[37.47,127.12],[37.44,127.06],[37.43,126.985],[37.45,126.93],[37.43,126.9],[37.475,126.83],[37.54,126.79],[37.59,126.80],[37.61,126.88],[37.64,126.90],[37.665,126.95],[37.695,126.975]];
+/* 성곽은 실제 경계보다 7% 바깥에 그려 여유를 둠 */
+const EW=EDGE.map(p=>[37.565+(p[0]-37.565)*1.07,126.99+(p[1]-126.99)*1.07]);
+const RIVER=[[37.6,126.77],[37.58,126.81],[37.562,126.85],[37.548,126.885],[37.537,126.915],[37.525,126.945],[37.515,126.975],[37.512,127.0],[37.522,127.025],[37.537,127.05],[37.536,127.08],[37.525,127.098],[37.54,127.125],[37.56,127.16],[37.575,127.2]];
+const FLAVORS=["팥","슈크림","피자","고구마","초코","치즈","불닭","누텔라","미니"];
+/* 권역 색, 랜드마크 */
+const REG={"종로구":0,"중구":0,"용산구":0,"은평구":1,"서대문구":1,"마포구":1,"성동구":2,"광진구":2,"동대문구":2,"중랑구":2,"성북구":2,"강북구":2,"도봉구":2,"노원구":2,"양천구":3,"강서구":3,"구로구":3,"금천구":3,"영등포구":3,"동작구":3,"관악구":3,"서초구":4,"강남구":4,"송파구":4,"강동구":4};
+const RC=[["#ffd9d0","#4b2b28"],["#e8dffb","#352c4a"],["#d4f0dc","#27402e"],["#d3eafa","#233a4a"],["#fff0bd","#4a3f22"]];
+const LM=[["북한산",37.672,126.985,"m"],["관악산",37.443,126.962,"m"],["남산타워",37.5512,126.9882,"t"],["63빌딩",37.5198,126.9402,"b"],["롯데타워",37.5126,127.1025,"l"]];
+const LMI={m:'<path d="M-15 8L-5 -9L1 -1L6 -6L15 8Z" fill="light-dark(#bfe0b4,#3d5a3a)" stroke="light-dark(#7aa86f,#5f8a55)" stroke-width="1.3" stroke-linejoin="round"/><path d="M-8 -4L-5 -9L-2 -4L-5 -2.5Z" fill="#fff"/>',t:'<path d="M-7 8Q0 0 7 8Z" fill="light-dark(#bfe0b4,#3d5a3a)"/><rect x="-1.2" y="-15" width="2.4" height="17" fill="#c8261e"/><circle cy="-8" r="3.6" fill="#fff" stroke="#c8261e" stroke-width="1.5"/>',b:'<path d="M-4.5 8V-9Q0 -15 4.5 -9V8Z" fill="#f2c14e" stroke="#c99a2b" stroke-width="1.2"/><path d="M-2 -5h4M-2 -1h4M-2 3h4" stroke="#fff" stroke-opacity=".7"/>',l:'<path d="M-4.5 8L-1.5 -17L1.5 -17L4.5 8Z" fill="light-dark(#cfdbe7,#4a5866)" stroke="light-dark(#8aa0b6,#7f95ab)" stroke-width="1.2" stroke-linejoin="round"/>',g:'<path d="M-12 -3L0 -10L12 -3Z" fill="#3f6a5a"/><path d="M-13 -3h26" stroke="#3a2a20" stroke-width="1.5" stroke-linecap="round"/><rect x="-9" y="-3" width="18" height="11" fill="light-dark(#e9dccb,#6b5b4a)" stroke="#8a7a66"/><path d="M-3 8v-5a3 3 0 0 1 6 0v5Z" fill="#3a2a20"/>'};
+function norm(x){const o={...x};if(!o.gu&&o.district)o.gu=String(o.district);if(!Array.isArray(o.flavors)&&Array.isArray(o.menus))o.flavors=o.menus;o.flavors=Array.isArray(o.flavors)?o.flavors.map(String):[];if(!o.price&&o.priceInfo)o.price=String(o.priceInfo);if(!o.pay&&Array.isArray(o.payment))o.pay=o.payment.map(String).join("·");o.tags=Array.isArray(o.tags)?o.tags.map(String):[];o.lat=+o.lat;o.lng=+o.lng;return o}
+/* 기본 가게 목록 (번호, 이름, 형태, 구, 주소, 위도, 경도, 메뉴, 결제, 메모, 가격, 영업시간) */
+const A="현금·계좌이체",C="카드·현금·계좌이체",T=" · 블로그 제보, 이번 시즌 영업 확인 필요";
+const REAL=[
+[1,"남영역찹쌀잉어빵","고정매장","용산구","서울 용산구 청파로 252",37.5415,126.9718,"팥",A,"1인 6개 제한, 통팥 찹쌀잉어빵 성지"],
+[2,"효공잉어빵","일반노점","용산구","서울 용산구 효창공원앞역 2번 출구 서안약국 앞 트럭",37.5393,126.9613,"팥|슈크림|김치",A,"매콤한 김치붕어빵 '매코미', 1인 최대 6,000원까지","팥·슈크림 2마리 1,000원 / 김치 3마리 2,000원"],
+[3,"총각네붕어빵","시장노점","종로구","서울 종로구 창경궁로 88 광장시장 남1문",37.5701,126.9992,"호두팥|고구마크림치즈|피자",A,"1인 4개 제한, 두 번 구워 바삭함"],
+[4,"혜화 수정붕어빵","일반노점","종로구","서울 종로구 대명길 45 앞",37.5826,127.0019,"팥|슈크림",A,"한입 크기 미니 붕어빵, 식어도 바삭함"],
+[5,"다이소 대학로점 앞 노점","일반노점","종로구","서울 종로구 대학로 128 앞",37.5821,127.0023,"팥|슈크림",A,"대학로 메인 거리 인기 노점"],
+[6,"카페 솜붕아","고정매장","종로구","서울 종로구 종로3가역 1·2번출구 사이",37.5704,126.9912,"팥|슈크림|고구마|매운맛",C,"주문 즉시 조리 미니붕어빵, 벌집 토핑"],
+[7,"명동역 6번출구 카트","일반노점","중구","서울 중구 퇴계로 124 일대",37.5609,126.9863,"팥|슈크림","현금","계란빵과 함께 운영하는 명동 거리 노점"],
+[8,"남대문시장 먹자골목 노점","시장노점","중구","서울 중구 남대문시장4길 일대",37.5592,126.9776,"팥|슈크림",A,"시장 내 전통 간식 노점"],
+[9,"뿡어당 성신본점","고정매장","성북구","서울 성북구 보문로34길 94",37.5919,127.0182,"불닭치즈|피자|앙버터|두바이초코|미니",C,"퓨전 붕어빵 성지, 붕어빵 아이스크림"],
+[10,"전농원조붕어빵","일반노점","동대문구","서울 동대문구 전농로 136 앞",37.5778,127.0556,"팥|슈크림",A,"붕어빵, 왕국화빵, 새우빵 3종 판매"],
+[11,"신설동역 붕어빵 노점","일반노점","동대문구","서울 동대문구 왕산로 신설동역 인근",37.5753,127.0249,"팥|슈크림",A,"역 출구 인근 동네 인기 노점"],
+[12,"소담카페&붕어빵 (상왕십리)","고정매장","성동구","서울 성동구 왕십리로 379-1",37.5648,127.0294,"팥|슈크림",C,"구 뚝섬 팩피 앞 붕어빵 이전 매장"],
+[13,"붕어유랑단 성수","고정매장","성동구","서울 성동구 성수동2가 335-141 1층",37.5432,127.0568,"오코노미야키|마약옥수수|팥","카드·계좌이체","성수동 시즌별 이색 토핑 붕어빵"],
+[14,"차일디쉬 성수","고정매장","성동구","서울 성동구 연무장길 114 2층",37.5418,127.0581,"소금빵|피자|팥|슈크림","카드","쌀가루 소금빵 생지에 고메 버터를 올린 소금빵×붕어빵"],
+[15,"현대붕어빵","고정매장","광진구","서울 광진구 화양동 9-90 1층",37.5425,127.0715,"팥|슈크림",A,"밤 10시 30분까지 영업하는 심야 붕세권"],
+[16,"건대입구역 출구 노점","일반노점","광진구","서울 광진구 아차산로 건대입구역 인근",37.5404,127.0692,"팥|슈크림",A,"퇴근길 유동인구 집중 노점"],
+[17,"가오리역 행복한 먹거리","고정매장","강북구","서울 강북구 수유동 가오리역 인근",37.6416,127.0167,"팥|슈크림",A,"노점에서 출발해 고정 매장으로 자리잡은 맛집"],
+[18,"노원역 문화의거리 노점","일반노점","노원구","서울 노원구 상계로 노원역 9번출구 방면",37.6562,127.0631,"팥|슈크림",A,"어묵·호떡과 함께 즐기는 역세권 노점"],
+[19,"상봉역 붕어빵 노점","일반노점","중랑구","서울 중랑구 망우로 상봉역 초록홈마트 옆",37.5963,127.0856,"팥|슈크림",A,"환승역 인근 동네 붕세권"],
+[20,"철부지 붕어빵","고정매장","마포구","서울 마포구 와우산로32길 25",37.5558,126.9238,"피자|크림치즈|고구마|팥|통모짜",C,"에스프레소 바, 아포가토와 통모짜 붕어빵 조합","","매일 15:00~23:00"],
+[21,"홍대입구역 9번출구 노점","일반노점","마포구","서울 마포구 양화로 홍대입구역 9번출구",37.5568,126.9237,"팥|슈크림|미니",A,"오후~야간 번화가 노점"],
+[22,"망원시장 입구 붕어빵","시장노점","마포구","서울 마포구 포은로8길 망원시장",37.5561,126.9058,"팥|슈크림",A,"망원시장 길거리 음식 투어 인기 노점"],
+[23,"붕메리카노 (이대점)","고정매장","서대문구","서울 서대문구 이대역 1번출구 인근",37.5574,126.9461,"팥|흑임자","카드·계좌이체","주물 틀 사용, 흑임자 크림라떼와 곁들이는 카페"],
+[24,"신촌역 출구 붕어빵 노점","일반노점","서대문구","서울 서대문구 신촌로 신촌역 인근",37.5551,126.9368,"팥|슈크림",A,"대학가 저녁 시간대 노점"],
+[25,"연신내 연서시장 거리가게","허가노점","은평구","서울 은평구 통일로 연서시장 입구",37.6191,126.9213,"팥|슈크림",A,"지자체 허가 거리가게 구역 내 붕어빵·호떡"],
+[26,"팥들었슈","고정매장","동작구","서울 동작구 대방동 406-8",37.4998,126.9281,"팥|슈크림",C,"꼬리 끝까지 앙금이 꽉 찬 정통 붕어빵"],
+[27,"떡붕 이수점","고정매장","동작구","서울 동작구 동작대로 이수역 인근",37.4868,126.9819,"팥|슈크림|인절미","카드·계좌이체","쫄깃한 떡 식감의 퓨전 붕어빵"],
+[28,"노량진 컵밥거리 노점","일반노점","동작구","서울 동작구 노량진로 노량진역 인근",37.5133,126.9424,"팥|슈크림|피자",A,"컵밥거리 간식 투어 코스"],
+[29,"서울대입구 오케이크 앞 노점","일반노점","관악구","서울 관악구 관악로 서울대입구역 3번출구 인근",37.4806,126.9527,"팥|슈크림",A,"관악구 대표 역세권 붕세권 노점"],
+[30,"신림역 3·4번출구 노점","일반노점","관악구","서울 관악구 신림로 신림역 사거리",37.4842,126.9297,"팥|슈크림",A,"심야 시간대까지 운영하는 노점"],
+[31,"영등포역 광장 가로판매대","가로판매대","영등포구","서울 영등포구 경인로 영등포역 앞",37.5156,126.9076,"팥|슈크림",A,"땅콩빵·호두과자와 함께 운영하는 가로판매대"],
+[32,"등촌역 2번출구 노점","일반노점","강서구","서울 강서구 공항대로 등촌역 2번출구 앞",37.5506,126.8656,"팥|슈크림",A,"가성비 좋은 옛날 풀빵식 바삭한 붕어빵"],
+[33,"신도림역 테크노마트 앞 노점","일반노점","구로구","서울 구로구 새말로 신도림역 출구 인근",37.5088,126.8912,"팥|슈크림",A,"퇴근길 환승객 인기 노점"],
+[34,"강남 붕어빵 (가로판매대)","가로판매대","서초구","서울 서초구 강남대로 331-3 가로판매대",37.4931,127.0289,"호두팥|아몬드슈크림|불닭모짜|마라모짜",C,"주문서 작성 셀프계산 방식, 계란빵·군고구마 겸업"],
+[35,"서울붕어베이커리 (서초초 앞)","푸드트럭","서초구","서울 서초구 서운로 178 앞",37.4952,127.0245,"팥|달걀붕어|누텔라",A,"기계 8대 가동, 계란 2개 들어간 토스트형 달걀붕어"],
+[36,"팥붕슈붕 대치점","고정매장","강남구","서울 강남구 대치동 989",37.4991,127.0632,"팥|슈크림|애플시나몬|누텔라|소세지",C,"한입 미니 붕어빵 및 슈퍼롱 소세지 붕꼬치"],
+[37,"수서역 붕어빵 노점","일반노점","강남구","서울 강남구 광평로 수서역 인근",37.4875,127.1018,"팥|슈크림",A,"SRT·지하철 환승구간 인근 노점"],
+[38,"잠실새내역 먹자골목 노점","일반노점","송파구","서울 송파구 백제고분로7길 입구 일대",37.5112,127.0861,"팥|슈크림",A,"호떡과 함께 판매하는 먹자골목 초입 노점"],
+[39,"석촌호수·송리단길 노점","일반노점","송파구","서울 송파구 백제고분로45길 인근",37.5085,127.1072,"팥|슈크림",A,"석촌호수 산책로 인근 겨울 간식 노점"],
+[40,"둔촌동 잉어빵 노점","일반노점","강동구","서울 강동구 둔촌동 68-12 1층 앞",37.5276,127.1362,"팥|슈크림",A,"동네 주민 제보 팥·슈크림 잉어빵"],
+[41,"맨붕","고정매장","송파구","서울 송파구 석촌호수로 58",37.5070,127.0960,"통팥|슈크림|치즈피자|게살크림","","큰 사이즈 붕어빵, 월요일 정기휴무 (2023년 기사 기준, 영업 여부 확인 필요)"],
+[42,"레자미오네뜨","베이커리","강남구","서울 강남구 학동로5길 5 1층",37.5131,127.0237,"바닐라크림|앙버터크림|두바이초코","","크루아상 생지로 굽는 크림 붕어빵 '크붕이', 포장만 가능","3,800~4,000원"],
+[43,"에브리데이 해피벌스데이","카페","마포구","서울 마포구 연희로 33 3층",37.5622,126.9237,"페스츄리","","페스츄리 붕어빵 카페"],
+[44,"묘사서울","카페","성동구","서울 성동구 서울숲2길 2 2층",37.5468,127.0410,"버터팥","","짭짤한 버터향 단짠 '붕어' (2023년 기사 기준, 영업 여부 확인 필요)"],
+[45,"세종문화회관 겨울마켓 붕어빵","겨울마켓","종로구","서울 종로구 세종대로 175 세종문화회관 뒤뜰 예술의 정원",37.5730,126.9757,"팥","","기간 한정 '커튼콜 가든' 겨울마켓, 입장 무료","1,000원","매일 11:00~21:00 (2027.1.3까지)"],
+[46,"팥붕슈붕 센트럴시티점","고정매장","서초구","서울 서초구 신반포로 194 센트럴시티 터미널",37.5049,127.0050,"팥|슈크림","","대치점과 같은 브랜드, 터미널 안 지점"],
+[47,"코코샌드","카페","마포구","서울 마포구 양화로23길 22-7 2층",37.5592,126.9262,"팥|버터소금팥","","크로아상 생지 소금빵×붕어빵, 반려견 동반 가능"],
+/* 48~85: 블로그 '2026 붕어빵 지도 서울편' 제보 기반, 좌표는 주소·출구 기준 대략 위치 */
+[48,"축복덩어리","일반노점","서초구","서울 서초구 강남대로 351-2",37.4950,127.0292,"","","강남역 인근"+T],
+[49,"내방역 골목 붕어빵","일반노점","서초구","서울 서초구 내방역 2번 출구와 신한은행 사이 골목",37.4875,126.9940,"","","골목 안쪽 노점"+T],
+[50,"효령로 포장마차 붕어빵","포장마차","서초구","서울 서초구 효령로 111 앞",37.4855,126.9925,"","","포장마차 붕어빵"+T],
+[51,"황궁잉어빵","트럭","성동구","서울 성동구 왕십리역 6번 출구 앞",37.5618,127.0383,"","","트럭, 2025년 11월 소개"+T],
+[52,"성수역 1번 출구 트럭","트럭","성동구","서울 성동구 성수역 1번 출구 인근 (맥도날드 건너편)",37.5452,127.0568,"","","SNS 제보 트럭"+T],
+[53,"회기역 2번 출구 노점","일반노점","동대문구","서울 동대문구 회기역 2번 출구 계단 아래 오른쪽",37.5893,127.0575,"","","계단 아래 오른쪽"+T],
+[54,"회기로 붕어빵 노점","일반노점","동대문구","서울 동대문구 회기로 190-2",37.5903,127.0553,"","","회기역 1번 출구 방향"+T],
+[55,"청량리역 1번 출구 노점","일반노점","동대문구","서울 동대문구 청량리역 1번 출구 방향",37.5806,127.0470,"","","역 출구 인근"+T],
+[56,"혜화역 4번 출구 노점","일반노점","종로구","서울 종로구 혜화역 4번 출구 앞",37.5818,127.0012,"","","과거 미영업 후기도 있음"+T],
+[57,"낙원동 거리 노점","일반노점","종로구","서울 종로구 낙원동 일대",37.5735,126.9885,"","","정확한 판매 지점 미확인"+T],
+[58,"우정국로 신한은행 앞 노점","일반노점","종로구","서울 종로구 우정국로 48 신한은행 앞",37.5715,126.9835,"","","종각 인근"+T],
+[59,"신당역 2번 출구 노점","일반노점","중구","서울 중구 신당역 2번 출구 앞",37.5660,127.0180,"","","2026년 1월 구매 기록"+T],
+[60,"민들레식당","고정매장","중구","서울 중구 충무로4가 32-11",37.5620,126.9965,"","","2025년 겨울 판매 기록"+T],
+[61,"웰빙붕어빵","일반노점","중구","서울 중구 을지로입구역 주변",37.5662,126.9825,"","","출구 번호 제보가 엇갈림"+T],
+[62,"붕어빵형제들","일반노점","중구","서울 중구 약수역 5번 출구 부근",37.5545,127.0105,"","","약수역 5번 출구로 소개"+T],
+[63,"레드고구마붕어빵","일반노점","용산구","서울 용산구 숙명여대 정문 인근",37.5462,126.9647,"고구마","","보라색 반죽의 고구마 붕어빵, 숙명여대 앞이 대표 판매처로 알려짐. 같은 이름 노점이 건대·노량진 등에도 있다는 기사가 있어 광진구 주소는 다른 노점으로 보고 뺐어요"+T],
+[64,"버블호떡","일반노점","마포구","서울 마포구 대흥역 2번 출구",37.5478,126.9420,"","","호떡·붕어빵 노점, 2025년 11월 소개"+T],
+[65,"골든잉어빵","일반노점","서대문구","서울 서대문구 이대역 5번 출구",37.5566,126.9458,"","","2025년 11월 소개"+T],
+[66,"증산동 붕어빵 노점","일반노점","은평구","서울 은평구 증산동 261 일대",37.5838,126.9095,"","","주민 후기"+T],
+[67,"황금잉어빵","일반노점","양천구","서울 양천구 목동 42-86",37.5305,126.8745,"","","주민 후기"+T],
+[68,"독산역 붕어빵 노점","일반노점","금천구","서울 금천구 독산역 인근 팔도생고기 앞",37.4663,126.8895,"","","과거 판매 기록"+T],
+[69,"공항대로46길 노점","일반노점","강서구","서울 강서구 공항대로46길 73 일대",37.5540,126.8605,"","","최근 판매일 미확인"+T],
+[70,"신도림 푸르지오 상가 앞 노점","일반노점","구로구","서울 구로구 신도림 푸르지오3차 상가 앞",37.5105,126.8840,"","","2023년경 후기, 오래된 제보"+T],
+[71,"신내동 대명아파트 노점","일반노점","중랑구","서울 중랑구 신내동 대명아파트 쪽",37.6120,127.0985,"","","과거 화·목 방문 판매 제보"+T],
+[72,"신내동 12단지 노점","일반노점","중랑구","서울 중랑구 신내동 12단지 주변",37.6160,127.1025,"","","주민 댓글 제보"+T],
+[73,"망우역 1번 출구 노점","일반노점","중랑구","서울 중랑구 망우역 1번 출구",37.5992,127.0920,"","","주민 댓글 제보"+T],
+[74,"상봉동 성당 앞 노점","일반노점","중랑구","서울 중랑구 상봉동 성당 앞",37.5925,127.0880,"","","주민 댓글 제보"+T],
+[75,"노랑붕어빵","일반노점","노원구","서울 노원구 상계로 62-4",37.6545,127.0650,"","","구매 후기"+T],
+[76,"대호프라자 붕어빵","상가노점","노원구","서울 노원구 한글비석로 384 대호프라자",37.6440,127.0745,"","","상가 주소 기준"+T],
+[77,"삼부프라자 붕어빵","상가노점","노원구","서울 노원구 한글비석로 242 삼부프라자",37.6385,127.0690,"","","상가 주소 기준"+T],
+[78,"도봉산 입구 노점","일반노점","도봉구","서울 도봉구 도봉산 입구·공영주차장 입구 주변",37.6890,127.0450,"","","등산객 대상 노점"+T],
+[79,"수유시장 붕어빵","시장노점","강북구","서울 강북구 도봉로67길 18 수유시장 주변",37.6372,127.0232,"","","시장 안 노점"+T],
+[80,"수유역 4번 출구 노점","일반노점","강북구","서울 강북구 도봉로 322 앞",37.6378,127.0257,"","","2023년 기록"+T],
+[81,"방이역 3번 출구 노점","일반노점","송파구","서울 송파구 방이역 3번 출구 한양치킨 앞",37.5087,127.1265,"","","구매 후기"+T],
+[82,"길동시장 붕어빵","시장노점","강동구","서울 강동구 길동시장 경로당·놀이터 쪽",37.5372,127.1405,"","","정확한 판매대 위치 미확인"+T],
+[83,"성신여대입구역 1번 출구 노점","일반노점","성북구","서울 성북구 성신여대입구역 1번 출구 부근",37.5928,127.0170,"","","근처 뿡어당(보문로34길 94 매장)과는 다른 출구 노점으로 소개돼 따로 둠, 같은 곳이라는 근거는 못 찾음"+T],
+[84,"행복한 잉어빵","일반노점","관악구","서울 관악구 관악로 211 (서울대입구역 6번 출구 방향)",37.4830,126.9535,"","","2024년 12월 방문 기록"+T],
+[85,"서울대입구역 4번 출구 노점","일반노점","관악구","서울 관악구 서울대입구역 4번 출구 직진 방향",37.4800,126.9518,"","","6번 출구 노점과 다른 곳"+T]];
+/* 방송 출연 */
+const TV={1:"SBS 생활의 달인 962회",2:"SBS 생활의 달인 962회",34:"SBS 생활의 달인 962회",9:"KBS 생생정보"};
+const TVD={1:"2024.12.16 방송, 붕어빵 덕후의 서울 3대 붕어빵",2:"2024.12.16 방송, 붕어빵 덕후의 서울 3대 붕어빵",34:"2024.12.16 방송, 붕어빵 덕후의 서울 3대 붕어빵",9:"2026.1.20 방송"};
+/* 인기 가게(왕관): 방송 출연 또는 잡지·매체 맛집 기사에 소개된 곳 */
+const POP=new Set([1,2,3,6,9,14,20,26,34,36,42]);
+const CROWN='<g transform="translate(-5 -13) rotate(-14)"><path d="M-7.5 3L-7.5 -4.5L-3.8 -0.6L0 -7L3.8 -0.6L7.5 -4.5L7.5 3Z" fill="#e09a00" stroke="#6e4300" stroke-width="1.3" stroke-linejoin="round"/><path d="M-5.5 -1.2L-3.8 1M0 -4.5V1M5.5 -1.2L3.8 1" stroke="#ffd75e" stroke-width=".9" stroke-linecap="round"/><path d="M-7.5 3h15" stroke="#6e4300" stroke-width="1.8"/><circle cy="-7" r="1.6" fill="#d6201a" stroke="#6e4300" stroke-width=".6"/><circle cx="-7.5" cy="-4.5" r="1.2" fill="#d6201a"/><circle cx="7.5" cy="-4.5" r="1.2" fill="#d6201a"/></g>';
+/* 뜨는 가게: 1=신생(★), 2=중생(★★) */
+const RISE={45:1,47:1,51:1,59:1,64:1,65:1,12:2,13:2,23:2,27:2,35:2,46:2};
+const STAR1='<path d="M0 -4.4L1.3 -1.4L4.4 -1.3L2 .7L2.8 3.8L0 2.1L-2.8 3.8L-2 .7L-4.4 -1.3L-1.3 -1.4Z" fill="#ffb400" stroke="#7a4f00" stroke-width=".8" stroke-linejoin="round"/>';
+const STAR=n=>n>1?`<g transform="translate(-10 -15)">${STAR1}</g><g transform="translate(0 -16)">${STAR1}</g>`:`<g transform="translate(-5 -15.5)">${STAR1}</g>`;
+function tier(s){if(s.pop||s.tv)return 3;return Math.min(2,s.rise||0)}
+function badge(s){const t=tier(s);return t===3?CROWN:t?STAR(t):""}
+/* 최근 영업 정보를 찾지 못한 곳(빨간 '확인 필요') */
+const UNC=new Set([13,20,41,44,56,63,69,70,80]);
+/* ===== 운영자 확인 기록 (여기만 고치면 돼요) =====
+   카카오톡으로 받은 제보를 운영자가 직접 확인했을 때만 한 줄씩 적어요. 확인 자료가 없으면 적지 마세요.
+   번호: 위 REAL 목록 맨 앞 숫자 (예: 38 = 잠실새내역 먹자골목 노점)
+   at  : 판매를 확인한 날짜·시간 (한국 시간, "YYYY-MM-DD HH:MM")
+   sale: true = 그때 팔고 있었음, false = 그때 안 팔고 있었음
+   lat, lng: 정확한 위치를 확인했을 때만 적어요 (적으면 '위치: 정확'으로 바뀌어요). 모르면 빼요.
+   src : 무엇으로 확인했는지 (예: "카톡 제보 + 사진")
+   예) 38:{at:"2026-12-12 17:30",sale:true,lat:37.51123,lng:127.08611,src:"카톡 제보 + 사진"},  */
+const VERIFY={
+};
+const SAMPLE=REAL.map(r=>{const v=VERIFY[r[0]]||null,ex=!!(v&&isFinite(v.lat)&&isFinite(v.lng)),vt=v&&v.at?Date.parse(String(v.at).replace(" ","T")+":00+09:00"):0;
+  return{id:"src"+r[0],no:r[0],name:r[1],type:r[2],gu:r[3],address:r[4],lat:ex?+v.lat:r[5],lng:ex?+v.lng:r[6],exact:ex,vt:isFinite(vt)?vt:0,vsale:v?v.sale!==false:null,vsrc:v&&v.src||"",flavors:r[7]?r[7].split("|"):[],pay:r[8],note:r[9],price:r[10]||"",hours:r[11]||"",created:Date.parse(r[0]>40?"2026-12-08T04:00:00Z":"2026-12-06T14:00:00Z"),tv:TV[r[0]]||"",tvd:TVD[r[0]]||"",pop:POP.has(r[0]),rise:RISE[r[0]]||0,unc:UNC.has(r[0])}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let stalls=[],checks=[],selId=null,addPt=null,adding=false;
+let me=null,picking=false,zg="";
+const STN=[["서울역",37.5547,126.9707],["시청역",37.5657,126.9769],["광화문역",37.5710,126.9768],["종각역",37.5702,126.9831],["혜화역",37.5822,127.0019],["동대문역사문화공원역",37.5652,127.0079],["왕십리역",37.5613,127.0371],["성수역",37.5446,127.0559],["건대입구역",37.5404,127.0692],["잠실역",37.5133,127.1001],["강남역",37.4979,127.0276],["역삼역",37.5006,127.0364],["삼성역",37.5088,127.0631],["교대역",37.4934,127.0140],["사당역",37.4765,126.9816],["신림역",37.4842,126.9297],["서울대입구역",37.4812,126.9527],["노량진역",37.5133,126.9426],["여의도역",37.5216,126.9243],["영등포역",37.5156,126.9073],["신도림역",37.5089,126.8913],["구로디지털단지역",37.4852,126.9015],["목동역",37.5260,126.8648],["발산역",37.5585,126.8376],["홍대입구역",37.5571,126.9245],["합정역",37.5496,126.9139],["신촌역",37.5552,126.9369],["이대역",37.5568,126.9460],["공덕역",37.5443,126.9510],["용산역",37.5299,126.9648],["이태원역",37.5345,126.9943],["연신내역",37.6190,126.9210],["불광역",37.6105,126.9298],["수유역",37.6380,127.0257],["노원역",37.6559,127.0614],["창동역",37.6531,127.0477],["상봉역",37.5966,127.0855],["회기역",37.5898,127.0579],["천호역",37.5386,127.1236],["명일역",37.5514,127.1443],["고덕역",37.5550,127.1543],["둔촌동역",37.5279,127.1363],["가락시장역",37.4925,127.1182]];
+const F={q:"",gu:"",sort:"name",tv:false,fav:false,flv:new Set(),ok:false,card:false};
+/* 즐겨찾기: 이 기기에만 저장 */
+let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem("bung_fav")||"[]"))}catch(e){}
+function saveFav(){try{localStorage.setItem("bung_fav",JSON.stringify([...fav]))}catch(e){}}
+
+function toast(t,stay){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),stay?8000:2800)}
+function hideToast(){clearTimeout(toast.t);$("toast").classList.remove("on")}
+const WD="일월화수목금토";
+/* 한국 시간으로 날짜 표시 */
+function kst(ms){const d=new Date(ms+9*36e5);return{y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),w:WD[d.getUTCDay()],h:d.getUTCHours(),mi:d.getUTCMinutes()}}
+const p2=n=>String(n).padStart(2,"0");
+function fmtT(ms){const k=kst(ms);return`${k.y}년 ${k.mo}월 ${k.d}일(${k.w}) ${p2(k.h)}:${p2(k.mi)}`}
+function fmtS(ms){const k=kst(ms);return`${k.mo}/${k.d} ${p2(k.h)}:${p2(k.mi)}`}
+/* 영업 상태는 운영자 확인 기록(VERIFY)만 씀. 이 기기에서 누른 기록은 '내 기록'으로 따로 보여줌 */
+function agg(s){const vt=s.vt||0;let st="none";if(vt)st=s.vsale===false?"gone":(Date.now()-vt<7*864e5?"ok":"old");
+  let my=null;for(const c of checks)if(c.stall===s.id&&(!my||c.at>my.at))my=c;return{vt,st,my}}
+function km(a,b){const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function fmtD(d){return d<1?Math.round(d*1000/10)*10+"m":d.toFixed(1)+"km"}
+function bearing(a,b){const t=Math.PI/180,y=Math.sin((b.lng-a.lng)*t)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos((b.lng-a.lng)*t);const d=(Math.atan2(y,x)/t+360)%360;return["북","북동","동","남동","남","남서","서","북서"][Math.round(d/45)%8]+"쪽"}
+function walk(d){const m=Math.max(1,Math.round(d*1.25/4.5*60));return m<60?`도보 약 ${m}분`:`도보 약 ${Math.floor(m/60)}시간 ${m%60}분`}
+function nearStn(s){let b=null,d=1e9;for(const t of STN){const dd=km({lat:t[1],lng:t[2]},s);if(dd<d){d=dd;b=t}}return{name:b[0],d,dir:bearing({lat:b[1],lng:b[2]},s)}}
+function kkTo(s){const n=encodeURIComponent(String(s.name).replace(/,/g," "));return me?`https://map.kakao.com/link/from/${encodeURIComponent("내 위치")},${me.lat.toFixed(6)},${me.lng.toFixed(6)}/to/${n},${(+s.lat).toFixed(6)},${(+s.lng).toFixed(6)}`:`https://map.kakao.com/link/to/${n},${(+s.lat).toFixed(6)},${(+s.lng).toFixed(6)}`}
+function nvC(lat,lng,z){return`c=${(+lng).toFixed(6)},${(+lat).toFixed(6)},${z},0,0,0,dh`}
+function nvUrl(s){const q=[s.spot||s.gu,s.spot?"붕어빵":s.name].filter(Boolean).join(" ");return`https://map.naver.com/p/search/${encodeURIComponent(q)}?${nvC(s.lat,s.lng,18)}`}
+function gmUrl(s){const d=`${(+s.lat).toFixed(6)},${(+s.lng).toFixed(6)}`;return me?`https://www.google.com/maps/dir/?api=1&origin=${me.lat.toFixed(6)},${me.lng.toFixed(6)}&destination=${d}&travelmode=transit`:`https://www.google.com/maps/search/?api=1&query=${d}`}
+const COL={ok:"var(--ok)",old:"var(--gold)",gone:"var(--bad)"};
+const LBL={ok:"7일 안 판매 확인",old:"확인 7일 넘음",gone:"확인 때 판매 안 함",none:"최근 영업 정보 없음"};
+
+/* ---- 지도 ---- */
+const svg=$("map");let P=null;
+function bounds(){if(!zg)return{la0:37.41,la1:37.72,lo0:126.75,lo1:127.215};
+  const ps=stalls.filter(s=>s.gu===zg&&isFinite(s.lat)&&isFinite(s.lng)),g=GU.find(x=>x[0]===zg)||["",37.56,126.98];
+  const las=ps.length?ps.map(s=>s.lat):[g[1]],los=ps.length?ps.map(s=>s.lng):[g[2]];
+  const a0=Math.min(...las),a1=Math.max(...las),o0=Math.min(...los),o1=Math.max(...los),cl=(a0+a1)/2,cn=(o0+o1)/2,hl=Math.max((a1-a0)/2+.004,.01),hn=Math.max((o1-o0)/2+.005,.013);
+  return{la0:cl-hl,la1:cl+hl,lo0:cn-hn,lo1:cn+hn}}
+function proj(W,H,b){const {la0,la1,lo0,lo1}=b,k=Math.cos((la0+la1)/2*Math.PI/180);
+  const pad=zg?(W<520?34:56):(W<520?10:18);const sx=(W-2*pad)/((lo1-lo0)*k),sy=(H-2*pad)/(la1-la0),s=Math.min(sx,sy);
+  const ox=(W-(lo1-lo0)*k*s)/2,oy=(H-(la1-la0)*s)/2;
+  return{x:lo=>ox+(lo-lo0)*k*s,y:la=>oy+(la1-la)*s,lng:x=>lo0+(x-ox)/(k*s),lat:y=>la1-(y-oy)/s}}
+/* 겹치는 표식을 서로 밀어내고, 원래 자리로 살짝 당기며, 화면 안에 가둠 (fx=움직이지 않는 장애물) */
+function relax(it,d,W,H,m){for(const o of it){o.x=o.x0;o.y=o.y0}
+  for(let k=0;k<500;k++){let mv=0;const sp=k<220?.03:0;
+    for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const a=it[i],b=it[j];let dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy);if(q>=d)continue;
+      if(q<.01){const t=i*2.399+j;dx=Math.cos(t);dy=Math.sin(t);q=0}else{dx/=q;dy/=q}if(a.fx&&b.fx)continue;const p=(d-q)/(a.fx||b.fx?1:2)+.3;if(!a.fx){a.x-=dx*p;a.y-=dy*p}if(!b.fx){b.x+=dx*p;b.y+=dy*p}mv+=p}
+    for(const o of it){if(o.fx)continue;o.x+=(o.x0-o.x)*sp;o.y+=(o.y0-o.y)*sp;o.x=Math.min(W-m,Math.max(m,o.x));o.y=Math.min(H-m,Math.max(m,o.y))}
+    if(k>=220&&mv<.05)break}}
+function smooth(pts,closed){const q=pts.map(p=>[P.x(p[1]),P.y(p[0])]),n=q.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],f=v=>v.toFixed(1);
+  if(closed){const m=mid(q[n-1],q[0]);let d=`M${f(m[0])} ${f(m[1])}`;for(let i=0;i<n;i++){const m2=mid(q[i],q[(i+1)%n]);d+=`Q${f(q[i][0])} ${f(q[i][1])} ${f(m2[0])} ${f(m2[1])}`}return d+"Z"}
+  let d=`M${f(q[0][0])} ${f(q[0][1])}`;for(let i=1;i<n-1;i++){const m2=mid(q[i],q[i+1]);d+=`Q${f(q[i][0])} ${f(q[i][1])} ${f(m2[0])} ${f(m2[1])}`}return d+`L${f(q[n-1][0])} ${f(q[n-1][1])}`}
+/* 성곽: 서울 경계 바깥쪽으로 작은 여장(돌 턱)을 일정 간격으로 세움 */
+function teeth(sm){const q=EW.map(p=>[P.x(p[1]),P.y(p[0])]),n=q.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],pts=[];
+  for(let i=0;i<n;i++){const m0=mid(q[(i-1+n)%n],q[i]),m1=mid(q[i],q[(i+1)%n]),c=q[i];for(let k=0;k<16;k++){const t=k/16,u=1-t;pts.push([u*u*m0[0]+2*u*t*c[0]+t*t*m1[0],u*u*m0[1]+2*u*t*c[1]+t*t*m1[1]])}}
+  const cx=q.reduce((s,p)=>s+p[0],0)/n,cy=q.reduce((s,p)=>s+p[1],0)/n,step=sm?12:16;let acc=0,o="";
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;acc+=L;if(acc<step)continue;acc=0;
+    const tx=(b[0]-a[0])/L,ty=(b[1]-a[1])/L;let nx=-ty,ny=tx;if((a[0]-cx)*nx+(a[1]-cy)*ny<0){nx=-nx;ny=-ny}
+    o+=`<rect x="-3" y="-2.6" width="6" height="5.2" rx="1.2" transform="translate(${(a[0]+nx*(sm?3:3.8)).toFixed(1)} ${(a[1]+ny*(sm?3:3.8)).toFixed(1)}) rotate(${(Math.atan2(ty,tx)*57.3).toFixed(0)})"/>`}
+  return`<g fill="light-dark(#c7b8a3,#6a5d50)" stroke="light-dark(#a8977f,#4e443a)" stroke-width=".8">${o}</g>`}
+function fish(st,nodot){const g=st==="gone"?"url(#crustG)":"url(#crust)";return`<g class="fishg"><path class="fish" d="M-13 0C-13 -8 -6 -11 1 -10.5C6 -10 9 -7 10.5 -3.5L16.5 -8.5C18.5 -3 18.5 3 16.5 8.5L10.5 3.5C9 7 6 10 1 10.5C-6 11 -13 8 -13 0Z" fill="${g}" stroke="#9a5a22" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -6Q3 0 0 6M4.5 -6Q7.5 0 4.5 6" stroke="#b9732c" stroke-opacity=".5" fill="none" stroke-width="1.3" stroke-linecap="round"/><circle cx="-6.5" cy="-2.8" r="2.8" fill="#fff"/><circle cx="-6.1" cy="-2.5" r="1.7" fill="#2b160c"/><circle cx="-5.5" cy="-3.2" r=".6" fill="#fff"/><ellipse cx="-3.5" cy="2.6" rx="2.1" ry="1.3" fill="#ff7f6e" opacity=".55"/><path d="M-11.4 1.6Q-10 3.6 -8.4 1.9" stroke="#7a4216" stroke-width="1.2" fill="none" stroke-linecap="round"/>${nodot||!COL[st]?"":`<circle cx="12.5" cy="-10" r="4.3" fill="${COL[st]}" stroke="#fff" stroke-width="2"/>`}</g>`}
+/* 가게 이름을 한 줄 L글자 안쪽으로 나눔 (띄어쓰기 우선), 넘치면 마지막 줄 끝에 … */
+function wrap(t,L,max){const w=t.split(" "),out=[];let cur="";for(let x of w){while(x.length>L){if(cur){out.push(cur);cur=""}out.push(x.slice(0,L));x=x.slice(L)}if(!cur)cur=x;else if((cur+" "+x).length<=L)cur+=" "+x;else{out.push(cur);cur=x}}if(cur)out.push(cur);
+  if(out.length>max){const k=out.slice(0,max);k[max-1]=k[max-1].slice(0,L-1)+"…";return k}return out}
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;P=proj(W,H,bounds());const small=W<520;
+  const bk=$("back");bk.hidden=!zg;if(zg)bk.textContent=`← 서울 전체 (${zg} ${stalls.filter(s=>s.gu===zg).length}곳)`;
+  let h=`<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-opacity=".3"/></filter><linearGradient id="crust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8cd78"/><stop offset="1" stop-color="#dc8f33"/></linearGradient><linearGradient id="crustG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ddd5cc"/><stop offset="1" stop-color="#a89a8c"/></linearGradient></defs>`;
+  for(let i=0;i<46;i++)h+=`<circle cx="${((i*97.3+13)%W).toFixed(0)}" cy="${((i*57.7+29)%H).toFixed(0)}" r="${(1.2+(i%3)*.7).toFixed(1)}" fill="light-dark(#eadbc6,#3a2a20)"/>`;
+  const sp=smooth(EW,1);
+  h+=`<defs><clipPath id="seo"><path d="${sp}"/></clipPath></defs><path d="${sp}" transform="translate(0 4)" fill="light-dark(#f1e6d6,#140c08)"/><path d="${sp}" fill="light-dark(#fffaf1,#33231a)"/><g clip-path="url(#seo)">`;
+  for(const g of GU){const c=RC[REG[g[0]]]||RC[0],r=Math.abs(P.x(g[2]+.042)-P.x(g[2]));h+=`<circle cx="${P.x(g[2]).toFixed(1)}" cy="${P.y(g[1]).toFixed(1)}" r="${r.toFixed(1)}" fill="light-dark(${c[0]},${c[1]})" opacity=".6"/>`}
+  h+=`</g>${teeth(small)}<path d="${sp}" fill="none" stroke="light-dark(#a8977f,#6a5d50)" stroke-width="${small?2.5:3.2}" stroke-linejoin="round"/>`;
+  for(const i of [0,4,8,12]){const p=EW[i];h+=`<g transform="translate(${P.x(p[1]).toFixed(1)} ${(P.y(p[0])+2).toFixed(1)}) scale(${small?.7:.95})" pointer-events="none">${LMI.g}</g>`}
+  const rp=smooth(RIVER);
+  h+=`<path d="${rp}" fill="none" stroke="var(--water)" stroke-width="${small?12:20}" stroke-linecap="round" stroke-linejoin="round"/><path d="${rp}" fill="none" stroke="light-dark(#eaf7fd,#2d5a6e)" stroke-width="2.5" stroke-dasharray="10 16" stroke-linecap="round"/>`;
+  h+=`<text x="${P.x(126.962).toFixed(1)}" y="${(P.y(37.508)+(small?17:25)).toFixed(1)}" text-anchor="middle" font-size="${small?11:13}" font-weight="700" fill="light-dark(#3d7f9c,#7fbcd6)" pointer-events="none">~ 한강 ~</text>`;
+  if(!zg)for(const l of LM)h+=`<g transform="translate(${P.x(l[2]).toFixed(1)} ${P.y(l[1]).toFixed(1)}) scale(${(small?.8:1)*("tblp".includes(l[3])?1.3:1)})" pointer-events="none">${LMI[l[3]]}</g>`;
+  const vis=view(),visId=new Set(vis.map(s=>s.id));
+  const base=stalls.filter(s=>!F.gu||s.gu===F.gu),fa=vis.length<base.length,fc=$("fcnt");fc.hidden=!fa;
+  if(fa)fc.innerHTML=`조건에 맞는 곳 <b>${vis.length}</b> / 전체 ${base.length}곳 (구별 빨간 숫자도 ‘조건에 맞는 수/전체’)${me&&+$("rad").value?` · 내 위치 반경 ${fmtD(+$("rad").value)}`:""}<button class="cp" type="button" id="clr">전체 초기화</button>`;
+  if(!zg){const cnt={};for(const s of stalls){const c=cnt[s.gu]||(cnt[s.gu]={n:0,m:0,ok:0});c.n++;if(visId.has(s.id)){c.m++;if(agg(s).st==="ok")c.ok++}}
+    const cp={},labs=[];{const it=GU.filter(g=>cnt[g[0]]).map(g=>({k:g[0],x0:P.x(g[2]),y0:P.y(g[1])})).concat(LM.filter(l=>"tblp".includes(l[3])).map(l=>({k:"#"+l[0],fx:1,x0:P.x(l[2]),y0:P.y(l[1])-3})));relax(it,small?36:66,W,H,small?18:30);for(const o of it)cp[o.k]=o}
+    for(const g of GU){const c=cnt[g[0]],o=cp[g[0]],gx=P.x(g[2]),gy=P.y(g[1]),x=(o?o.x:gx).toFixed(1),y=(o?o.y:gy).toFixed(1),nm=g[0].length>2?g[0].replace(/구$/,""):g[0];
+      if(!c){h+=`<g class="gu" data-gu="${g[0]}"><circle cx="${x}" cy="${y}" r="3" fill="var(--line)"/>${small?"":`<text x="${x}" y="${+y-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${nm}</text>`}</g>`;continue}
+      const R=small?14:19,bx=small?12:16,by=small?-11:-15;
+      h+=`<g class="clu" data-gu="${g[0]}" tabindex="0" role="button" aria-label="${g[0]} 등록 가게 ${c.n}곳${fa?`, 조건에 맞는 곳 ${c.m}곳`:""}, 눌러서 확대" transform="translate(${x} ${y})" opacity="${fa&&!c.m?.35:1}" filter="url(#sh)"><g class="cin"><circle r="${R}" fill="var(--card)" stroke="${c.ok?"var(--ok)":"var(--gold)"}" stroke-width="2.5"/><g transform="scale(${small?.62:.85})">${fish(c.ok?"ok":"old",1)}</g>${(()=>{const t=fa?c.m+"/"+c.n:String(c.n),r=small?8:9.5,w=Math.max(2*r,t.length*(small?6:7)+8);return`<rect x="${(bx-w/2).toFixed(1)}" y="${by-r}" width="${w.toFixed(1)}" height="${2*r}" rx="${r}" fill="var(--red)" stroke="#fff" stroke-width="2"/><text x="${bx}" y="${by+4}" text-anchor="middle" font-size="${small?10:11.5}" font-weight="700" fill="#fff" style="stroke:none">${t}</text>`})()}</g></g>`;labs.push([+x,+y,nm,R,fa&&!c.m])}
+    /* 구 이름·랜드마크 이름: 모든 동그라미를 그린 뒤 맨 위에, 가장 덜 겹치는 자리에 놓음 */
+    {const lsc=l=>(small?.8:1)*("tblp".includes(l[3])?1.3:1);
+      const pill=(b,dm)=>`<rect x="${(b[0]-2).toFixed(1)}" y="${(b[1]-1).toFixed(1)}" width="${(b[2]-b[0]+4).toFixed(1)}" height="${(b[3]-b[1]+2).toFixed(1)}" rx="${((b[3]-b[1]+2)/2).toFixed(1)}" fill="var(--card)" fill-opacity=".92" stroke="var(--line)" opacity="${dm?.5:1}" pointer-events="none"/>`;
+      const cb=labs.map(l=>[l[0]-l[3]-2,l[1]-l[3]-14,l[0]+l[3]+14,l[1]+l[3]+2]).concat(LM.map(l=>{const x=P.x(l[2]),y=P.y(l[1]),s=lsc(l);return[x-14*s,y-18*s,x+14*s,y+9*s]})),lb=[];
+      const pick=(cand,tw,th)=>{let best=null,bs=1e9;for(const c of cand){const L=c[2]==="middle"?c[0]-tw/2:c[2]==="start"?c[0]:c[0]-tw,b=[L,c[1]-th+3,L+tw,c[1]+3];let sc=0;
+          for(const q of cb.concat(lb))sc+=Math.max(0,Math.min(b[2],q[2])-Math.max(b[0],q[0]))*Math.max(0,Math.min(b[3],q[3])-Math.max(b[1],q[1]));
+          if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)sc+=5e3;if(sc<bs){bs=sc;best=[c,b]}}return best};
+      for(const l of labs){const [x,y,nm,R,dm]=l,fs=small?10:12,tw=nm.length*fs*.98+6,th=fs+4;
+        const cand=[];for(let k=0;k<4;k++){const o=k*16;cand.push([x,y+R+15+o,"middle"],[x,y-R-18-o,"middle"],[x+R+6+o,y+4,"start"],[x-R-6-o,y+4,"end"],[x+R+2+o,y-R-4-o,"start"],[x-R-2-o,y-R-4-o,"end"],[x+R+2+o,y+R+12+o,"start"],[x-R-2-o,y+R+12+o,"end"])}
+        const best=pick(cand,tw,th);lb.push(best[1]);h+=pill(best[1],dm)+`<text style="stroke:none" x="${best[0][0].toFixed(1)}" y="${best[0][1].toFixed(1)}" text-anchor="${best[0][2]}" font-size="${fs}" font-weight="700" fill="var(--ink)" opacity="${dm?.4:1}" pointer-events="none">${nm}</text>`}
+      for(const l of LM){const x=P.x(l[2]),y=P.y(l[1]),s=lsc(l),big="tblp".includes(l[3]),fs=small?9:(big?11:10),tw=l[0].length*fs*.98+6,th=fs+4;
+        const cand=[];for(let k=0;k<3;k++){const o=k*14;cand.push([x,y+11*s+fs+o,"middle"],[x,y-19*s-3-o,"middle"],[x+15*s+3+o,y+4,"start"],[x-15*s-3-o,y+4,"end"],[x+13*s+o,y-14*s-o,"start"],[x-13*s-o,y-14*s-o,"end"],[x+13*s+o,y+11*s+fs+o,"start"],[x-13*s-o,y+11*s+fs+o,"end"])}
+        const best=pick(cand,tw,th);lb.push(best[1]);h+=pill(best[1])+`<text style="stroke:none" x="${best[0][0].toFixed(1)}" y="${best[0][1].toFixed(1)}" text-anchor="${best[0][2]}" font-size="${fs}" font-weight="${big?700:600}" fill="${big?"light-dark(#7a3a10,#f3c06a)":"var(--mute)"}" pointer-events="none">${l[0]}</text>`}}}
+  else{
+    const its=stalls.filter(s=>(s.gu===zg||s.id===selId)&&isFinite(s.lat)&&isFinite(s.lng)).sort((a,b)=>(a.id===selId)-(b.id===selId)).map(s=>({s,x0:P.x(s.lng),y0:P.y(s.lat)}));
+    const dd=Math.max(small?64:76,Math.min(small?105:150,Math.sqrt(W*H/Math.max(1,its.length)/Math.PI)*.95));relax(its,dd,W,H,small?32:50);
+    const ps=small?1.25:1.5,boxes=its.map(o=>[o.x-(o.s.tv?40:20)*ps,o.y-22*ps,o.x+19*ps,o.y+12*ps]),lab=its.length<=40;
+    for(const o of its){const s=o.s,a=agg(s),on=s.id===selId,dim=!visId.has(s.id),x=o.x,y=o.y;
+      h+=`<g class="pin${on?" sel":""}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.name)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${on?ps*1.25:ps})" opacity="${dim?.25:1}" filter="url(#sh)"><title>${esc(s.name)}</title><circle r="17" fill="transparent"/>${fav.has(s.id)?'<circle r="16.5" fill="light-dark(#fff6d6,#4a3a14)" stroke="#ffb400" stroke-width="2.2"/>':""}${fish(a.st)}${badge(s)}${s.unc?'<g transform="translate(14 9)"><circle r="4.8" fill="#fff" stroke="#9a8a7a" stroke-width="1"/><text y="2.7" text-anchor="middle" font-size="7.5" font-weight="700" fill="#7a5a48" style="stroke:none">?</text></g>':""}${s.tv?'<g transform="translate(-25 -3)"><rect x="-9" y="-6" width="18" height="12" rx="3" fill="#3b3bd1" stroke="#fff" stroke-width="1.2"/><text y="3" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff" style="stroke:none">TV</text></g>':""}</g>`;
+      if(lab||on){const fs=on?14:small?11:12.5,L=on?(small?10:12):(small?7:9),lines=wrap(String(s.name),L,3),lh=fs+2,n=lines.length,tw=Math.max(...lines.map(z=>z.length))*fs*.95+4,th=fs+4+(n-1)*lh;
+        const cand=[];for(let k=0;k<3;k++){const o=k*12,up=(n-1)*lh;cand.push([x,y+13*ps+fs+o,"middle"],[x,y-23*ps-3-o-up,"middle"],[x+20*ps+o,y+4-up/2,"start"],[x-21*ps-o,y+4-up/2,"end"],[x+18*ps+o,y-19*ps-o-up,"start"],[x-18*ps-o,y-19*ps-o-up,"end"],[x+18*ps+o,y+12*ps+fs+o,"start"],[x-18*ps-o,y+12*ps+fs+o,"end"])}let best=null,bs=1e9;
+        for(const c of cand){const l=c[2]==="middle"?c[0]-tw/2:c[2]==="start"?c[0]:c[0]-tw,b=[l,c[1]-fs+1,l+tw,c[1]-fs+1+th];let sc=0;
+          for(const q of boxes)sc+=Math.max(0,Math.min(b[2],q[2])-Math.max(b[0],q[0]))*Math.max(0,Math.min(b[3],q[3])-Math.max(b[1],q[1]));
+          if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)sc+=5e3;if(sc<bs){bs=sc;best=[c,b]}}
+        boxes.push(best[1]);const bb=best[1],r=Math.min(10,(bb[3]-bb[1]+2)/2);h+=`<rect x="${(bb[0]-3).toFixed(1)}" y="${(bb[1]-1).toFixed(1)}" width="${(bb[2]-bb[0]+6).toFixed(1)}" height="${(bb[3]-bb[1]+2).toFixed(1)}" rx="${r.toFixed(1)}" fill="var(--card)" fill-opacity=".94" stroke="${on?"var(--red)":"var(--line)"}" pointer-events="none"/><text style="stroke:none" x="${best[0][0].toFixed(1)}" y="${best[0][1].toFixed(1)}" text-anchor="${best[0][2]}" font-size="${fs}" font-weight="${on?700:600}" fill="var(--ink)" pointer-events="none">${lines.map((z,i)=>`<tspan x="${best[0][0].toFixed(1)}" dy="${i?lh:0}">${esc(z)}</tspan>`).join("")}</text>`}}}
+  const sl=stalls.find(x=>x.id===selId);if(me&&sl){h+=`<line x1="${P.x(me.lng)}" y1="${P.y(me.lat)}" x2="${P.x(sl.lng)}" y2="${P.y(sl.lat)}" stroke="var(--red)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`}
+  if(me){const x=P.x(me.lng),y=P.y(me.lat),rad=+$("rad").value;
+    if(rad){const ry=P.y(me.lat-rad/111)-y,rx=P.x(me.lng+rad/(111*Math.cos(me.lat*Math.PI/180)))-x;h+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="color-mix(in srgb,#2f6fd6 12%,transparent)" stroke="#2f6fd6" stroke-dasharray="5 4" stroke-width="1.5"/>`}
+    h+=`<circle cx="${x}" cy="${y}" r="9" fill="#2f6fd6" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+24}" text-anchor="middle" font-size="12" font-weight="700" fill="#2f6fd6">내 위치</text>`}
+  if(addPt){const x=P.x(addPt.lng),y=P.y(addPt.lat);h+=`<g transform="translate(${x} ${y})"><circle r="14" fill="none" stroke="var(--red)" stroke-width="3"/><circle r="3" fill="var(--red)"/></g>`}
+  svg.innerHTML=h}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function nearestGu(lat,lng){let b=GU[0],d=1e9;for(const g of GU){const dd=(g[1]-lat)**2+((g[2]-lng)*.79)**2;if(dd<d){d=dd;b=g}}return b[0]}
+svg.addEventListener("click",e=>{const pin=e.target.closest(".pin");
+  if(picking){const r=svg.getBoundingClientRect();stopPick();setMe(P.lat(e.clientY-r.top),P.lng(e.clientX-r.left),"지도에서 찍은 위치");return}
+  if(adding){const r=svg.getBoundingClientRect();const lat=P.lat(e.clientY-r.top),lng=P.lng(e.clientX-r.left);addPt={lat,lng};stopAdd(true);draw();openForm(nearestGu(lat,lng));return}
+  if(pin){select(pin.dataset.id,true);return}
+  const cl=e.target.closest(".clu,.gu");if(cl)zoomTo(cl.dataset.gu)});
+function zoomTo(gu){zg=gu;F.gu=gu;$("gu").value=gu;$("fgu").value=gu;selId=null;$("tip").hidden=true;render()}
+$("back").addEventListener("click",()=>{zg="";F.gu="";$("gu").value="";$("fgu").value="";selId=null;$("tip").hidden=true;render()});
+svg.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const pin=e.target.closest(".pin"),cl=e.target.closest(".clu");if(pin){e.preventDefault();select(pin.dataset.id,true)}else if(cl){e.preventDefault();zoomTo(cl.dataset.gu)}});
+/* 지도 왼쪽 위 좌표: 선택한 가게의 '저장된 위치'만 보여줌 (마우스 위치는 표시하지 않음) */
+function hud(){const s=stalls.find(x=>x.id===selId),e=$("hud");if(!s){e.hidden=true;return}e.hidden=false;e.textContent=`📌 ${s.name} 저장 위치 ${(+s.lat).toFixed(5)}, ${(+s.lng).toFixed(5)} (${s.exact||s.mine?"":"대략"}${s.exact?"정확":s.mine?"내가 찍은 곳":""})`}
+
+/* ---- 목록 ---- */
+function view(){const q=F.q.trim().toLowerCase();
+  let r=stalls.filter(s=>(!F.gu||s.gu===F.gu)&&(!q||[s.name,s.spot,s.gu,s.note,s.address,s.type,(s.tags||[]).join(" ")].join(" ").toLowerCase().includes(q))&&[...F.flv].every(f=>(s.flavors||[]).some(x=>String(x).includes(f)))&&(!F.card||/카드|계좌/.test(s.pay||"")));
+  if(F.ok)r=r.filter(s=>{const st=agg(s).st;return st==="ok"||st==="old"});
+  if(F.tv)r=r.filter(s=>s.tv);
+  if(F.fav)r=r.filter(s=>fav.has(s.id));
+  /* 이름으로 검색할 때는 반경과 상관없이 서울 전체에서 찾음 */
+  const rad=+$("rad").value;if(me&&rad&&!q)r=r.filter(s=>km(me,s)<=rad);
+  const k={seen:(a,b)=>(b.vt||0)-(a.vt||0),new:(a,b)=>(b.created||0)-(a.created||0),name:(a,b)=>String(a.name).localeCompare(String(b.name),"ko"),dist:(a,b)=>me?km(me,a)-km(me,b):0}[F.sort];
+  const byName=(a,b)=>String(a.name).localeCompare(String(b.name),"ko");
+  return r.sort((a,b)=>k(a,b)||byName(a,b))}
+const SALE={ok:"판매 중이었어요",gone:"오늘은 안 팔고 있었어요"};
+function card(s){const a=agg(s),nm=String(s.name),showType=s.type&&!nm.includes(s.type);
+  const vline=a.vt?`<span class="k">마지막 영업 확인</span><b>${esc(fmtT(a.vt))}</b><span class="tag t-${a.st}">${s.vsale===false?"그때 판매 안 함":"그때 판매 중"}</span>`:`<span class="k">마지막 영업 확인</span><b>최근 영업 정보 없음</b>`;
+  const lline=s.mine?`<span class="k">위치</span><span class="loc-ap">내가 지도에서 찍은 곳</span>`:s.exact?`<span class="k">위치</span><span class="loc-ok">정확</span>`:`<span class="k">위치</span><span class="loc-ap">대략 · 방문 전 위치 확인</span>`;
+  const info=[];if(s.address)info.push(["주소",s.address]);if(s.price)info.push(["가격",s.price]);if(s.hours)info.push(["영업시간",s.hours]);if(s.pay)info.push(["결제",s.pay]);
+  const n=nearStn(s);
+  return`<article class="card${s.id===selId?" sel":""}" data-id="${esc(s.id)}">
+    <h3><svg class="mini" viewBox="-15 -22 35 34" width="34" height="33" aria-hidden="true">${fish(a.st)}${badge(s)}</svg>${me?`<span class="dist">${fmtD(km(me,s))}</span>`:""}${esc(nm)}${s.tv?`<span class="tvb" title="${esc(s.tvd)}">TV · ${esc(s.tv)}</span>`:""}${s.unc&&!a.vt?' <span class="tag t-unc" title="인터넷에서도 최근 영업 정보를 찾지 못한 곳이에요. 가기 전에 꼭 확인해 주세요">확인 필요</span>':""}${s.mine?' <span class="tag" style="background:#e1ebff;color:#1d4fb0">내 기기에만 보임 · 미접수</span>':""}${showType?`<span class="tag" style="background:var(--gold2)">${esc(s.type)}</span>`:""}<button class="favb${fav.has(s.id)?" on":""}" type="button" data-fav="${esc(s.id)}" aria-pressed="${fav.has(s.id)}" aria-label="${esc(nm)} 즐겨찾기" title="즐겨찾기">${fav.has(s.id)?"★":"☆"}</button></h3>
+    <p class="meta">${esc(s.gu)} · ${esc(n.name)}에서 약 ${fmtD(n.d)}${s.spot?" · "+esc(s.spot):""}</p>
+    <p class="vline">${vline}</p>
+    <p class="vline">${lline}</p>
+    ${a.vt?`<p class="meta" style="font-size:12.5px">확인 당시 기록이에요. 지금 영업 중이라는 뜻은 아니에요.${s.vsrc?" · 확인 방법: "+esc(s.vsrc):""}</p>`:""}
+    ${info.length?`<dl class="info">${info.map(i=>`<dt>${i[0]}</dt><dd>${esc(i[1])}</dd>`).join("")}</dl>`:""}
+    ${s.note?`<p class="meta note2">“${esc(s.note)}”</p>`:""}${s.tv&&s.tvd?`<p class="meta" style="color:#3b3bd1">방송: ${esc(s.tv)} (${esc(s.tvd)})</p>`:""}
+    <div class="fl">${(s.flavors||[]).map(f=>`<span>${esc(f)}</span>`).join("")}</div>
+    ${a.my?`<p class="mine">📝 내 기기 기록: ${esc(fmtS(a.my.at))} ‘${a.my.kind==="ok"?"판매 중":"안 팔고 있음"}’으로 표시 · <b>운영자에게 전달되지 않았어요.</b> 보내려면 아래 버튼으로 제보 내용을 복사해 주세요.</p>`:""}
+    <div class="coord">저장된 좌표 <code>${(+s.lat).toFixed(5)}, ${(+s.lng).toFixed(5)}</code><button class="cp" type="button" data-cp="${(+s.lat).toFixed(5)}, ${(+s.lng).toFixed(5)}">복사</button></div>
+    ${(()=>{const line1=me?`<b>${esc(me.label)}에서 ${bearing(me,s)}으로 ${fmtD(km(me,s))} · ${walk(km(me,s))}</b>`:"";
+      return`<div class="way">${line1}${me&&me.label===n.name?"":`<span>가장 가까운 역: ${esc(n.name)}에서 ${n.dir}으로 약 ${fmtD(n.d)} (${walk(n.d)})</span>`}${s.spot?`<span>찾아가는 법: ${esc(s.spot)}</span>`:""}</div>`})()}
+    <div class="go"><a class="kk" href="${esc(kkTo(s))}" target="_blank" rel="noopener">카카오맵</a><a class="nvb" href="${esc(nvUrl(s))}" target="_blank" rel="noopener">네이버지도</a><a class="gg" href="${esc(gmUrl(s))}" target="_blank" rel="noopener"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0.8C3.6 0.8 1 3.4 1 6.7C1 11 7 17.2 7 17.2S13 11 13 6.7C13 3.4 10.4 0.8 7 0.8Z" fill="#1a73e8"/><circle cx="7" cy="6.6" r="2.3" fill="#fff"/></svg>구글지도</a></div>
+    <div class="acts"><button class="btn" data-act="ok" type="button">판매 중 봤어요 · 제보 복사</button><button class="btn alt" data-act="gone" type="button">안 팔고 있었어요 · 제보 복사</button>${s.mine?`<button class="btn alt" data-act="del" type="button">내 기기에서 삭제</button>`:""}</div>
+    <div class="share acts"><button class="btn alt" data-act="share" type="button">💬 공유하기 (카카오톡 등)</button><button class="btn alt" data-act="link" type="button">🔗 링크 복사</button></div>
+  </article>`}
+function render(){const v=view();
+  $("nvNear").href=me?`https://map.naver.com/p/search/${encodeURIComponent("붕어빵")}?${nvC(me.lat,me.lng,16)}`:"https://map.naver.com/p/search/"+encodeURIComponent("붕어빵");
+  $("list").innerHTML=v.length?v.map(card).join(""):`<div class="empty">${stalls.length?(me&&+$("rad").value?"이 반경 안에는 등록된 가게가 없어요. 반경을 넓히거나 ‘전체 초기화’를 눌러 보세요.":"조건에 맞는 가게가 없어요. 필터를 줄이거나 ‘전체 초기화’를 눌러 보세요."):"아직 등록된 가게가 없어요."}</div>`;
+  const vN=stalls.filter(s=>s.vt&&s.vsale!==false).length,guN=new Set(stalls.map(s=>s.gu)).size;
+  $("stats").innerHTML=`<div><b>${stalls.length}</b><span>등록된 가게</span></div><div><b>${vN}</b><span>판매 확인 기록</span></div><div><b>${guN}</b><span>구</span></div>`;
+  $("onlyOk").textContent=`판매 확인 기록 있는 곳 (${vN})`;
+  $("meRow").hidden=!me;
+  draw();hud()}
+function select(id,scroll){selId=selId===id?null:id;const s0=stalls.find(x=>x.id===selId);if(s0&&s0.gu&&zg!==s0.gu){zg=s0.gu;F.gu=s0.gu;$("gu").value=s0.gu;$("fgu").value=s0.gu}render();
+  if(selId&&scroll){const c=document.querySelector(`.card[data-id="${CSS.escape(selId)}"]`);c&&c.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  const s=stalls.find(x=>x.id===selId),tip=$("tip");
+  if(s&&innerWidth<=860){tip.hidden=false;const a=agg(s);tip.innerHTML=`<b>${esc(s.name)}</b><span class="tag t-${a.st}">${a.vt?"확인 "+esc(fmtS(a.vt)):LBL.none}</span>${me?`<b class="dist">${fmtD(km(me,s))} · ${walk(km(me,s))}</b>`:""}<span style="color:var(--mute)">${s.exact?"위치 정확":"위치 대략 · 방문 전 확인"}</span>`}else tip.hidden=true}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}}
+function shareUrl(s){return location.origin+location.pathname+"?s="+encodeURIComponent(s.id)}
+$("list").addEventListener("click",async e=>{const fb=e.target.closest(".favb");if(fb){const id=fb.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);saveFav();toast(fav.has(id)?"★ 즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요");render();return}
+  const cp=e.target.closest(".cp");if(cp){toast(await copyText(cp.dataset.cp)?"좌표를 복사했어요: "+cp.dataset.cp:"복사가 막혀 있어요: "+cp.dataset.cp);return}
+  const card=e.target.closest(".card");if(!card||e.target.closest("a"))return;const act=e.target.closest("[data-act]");
+  if(!act){select(card.dataset.id,false);return}
+  const id=card.dataset.id,k=act.dataset.act,s=stalls.find(x=>x.id===id);if(!s)return;
+  if(k==="del"){removeStall(id);return}
+  if(k==="link"){const u=shareUrl(s);toast(await copyText(u)?"링크를 복사했어요. 카카오톡에 붙여넣어 보내 보세요":"복사가 막혀 있어요: "+u);return}
+  if(k==="share"){shareStall(s);return}
+  openRep(s,k)});
+/* 공유: 휴대폰 공유창(카카오톡 선택 가능) → 안 되면 링크 복사. KAKAO_JS_KEY를 넣으면 카카오톡 공유창을 바로 열어요 */
+const KAKAO_JS_KEY="",KAKAO_SDK="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+function kakaoReady(){return new Promise(res=>{if(!KAKAO_JS_KEY)return res(false);if(window.Kakao){if(!Kakao.isInitialized())Kakao.init(KAKAO_JS_KEY);return res(true)}
+  const sc=document.createElement("script");sc.src=KAKAO_SDK;sc.onload=()=>{try{Kakao.init(KAKAO_JS_KEY);res(true)}catch(e){res(false)}};sc.onerror=()=>res(false);document.head.appendChild(sc)})}
+async function shareStall(s){const url=shareUrl(s),n=nearStn(s),text=`🐟 ${s.name} (${s.gu}, ${n.name} 근처)\n서울 붕어빵 지도에서 위치와 확인 기록을 보세요.`;
+  if(await kakaoReady()){try{Kakao.Share.sendDefault({objectType:"text",text,link:{mobileWebUrl:url,webUrl:url},buttonTitle:"지도에서 보기"});return}catch(e){}}
+  if(navigator.share){try{await navigator.share({title:"서울 붕어빵 지도 · "+s.name,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  toast(await copyText(text+"\n"+url)?"공유창을 열 수 없어 링크를 복사했어요. 카카오톡에 붙여넣어 보내 주세요":"공유가 막혀 있어요: "+url)}
+
+/* ---- 제보 내용 복사 (서버로 보내지 않음) ---- */
+let repS=null;
+function nowLocal(){const k=kst(Date.now());return`${k.y}-${p2(k.mo)}-${p2(k.d)}T${p2(k.h)}:${p2(k.mi)}`}
+function repText(){const s=repS;if(!s)return"";const at=$("r_at").value,d=at?new Date(at+":00+09:00"):null,when=d&&isFinite(d)?fmtT(d.getTime()):"(날짜·시간을 적어 주세요)";
+  const L=["[서울 붕어빵 지도 제보]",`가게: ${s.name}${s.isNew?" (새 가게)":""} · ${s.gu}`,`가까운 역·위치: ${$("r_loc").value.trim()||"(적어 주세요)"}`,`좌표: ${(+s.lat).toFixed(5)}, ${(+s.lng).toFixed(5)} (${s.exact?"정확":"지도 기준 대략"})`,`방문: ${when}`,`판매 여부: ${$("r_sale").value}`];
+  if(s.isNew){if(s.flavors&&s.flavors.length)L.push("맛: "+s.flavors.join(", "));if(s.price)L.push("가격: "+s.price);if(s.hours)L.push("영업시간: "+s.hours);if(s.pay)L.push("결제: "+s.pay);if(s.note)L.push("메모: "+s.note)}
+  const m=$("r_memo").value.trim();if(m)L.push("추가 메모: "+m);
+  L.push(`지도 번호: ${s.no?s.no+"번":"새 가게"}`);return L.join("\n")}
+function upd(){$("r_txt").value=repText()}
+function openRep(s,kind){repS=s;$("r_at").value=nowLocal();$("r_sale").value=kind==="gone"?SALE.gone:kind==="new"?$("r_sale").value:SALE.ok;
+  const n=nearStn(s);$("r_loc").value=s.spot||`${n.name}에서 ${n.dir}으로 약 ${fmtD(n.d)}`;$("r_memo").value="";upd();
+  try{$("rep").showModal()}catch(e){$("rep").setAttribute("open","")}}
+for(const id of ["r_at","r_sale","r_loc","r_memo"])$(id).addEventListener("input",upd);
+$("r_sale").addEventListener("change",upd);
+$("r_close").addEventListener("click",()=>{$("rep").close?.();$("rep").removeAttribute("open");repS=null});
+$("r_copy").addEventListener("click",async()=>{upd();const t=$("r_txt").value,ok=await copyText(t);
+  if(repS&&!repS.isNew){const sv=$("r_sale").value,kind=sv===SALE.ok?"ok":(sv===SALE.gone||/없어졌/.test(sv))?"gone":"";if(kind)addCheck(repS.id,kind,true)}
+  if(ok){toast("복사했어요! 지도 링크를 받은 카카오톡 대화방에 붙여넣어 보내 주세요");$("rep").close?.();$("rep").removeAttribute("open");repS=null}
+  else{const ta=$("r_txt");ta.removeAttribute("readonly");ta.focus();ta.select();toast("자동 복사가 막혔어요. 선택된 글을 길게 눌러 ‘복사’해 주세요")}});
+
+/* ---- 필터 ---- */
+const GUS=GU.map(g=>g[0]).sort((a,b)=>a.localeCompare(b,"ko"));
+$("gu").innerHTML+=GUS.map(g=>`<option>${g}</option>`).join("");
+$("fgu").innerHTML+=GUS.map(g=>`<option value="${g}">${g}</option>`).join("");
+$("f_gu").innerHTML=GUS.map(g=>`<option>${g}</option>`).join("");
+$("flv").innerHTML=FLAVORS.map(f=>`<button class="chip" type="button" aria-pressed="false" data-f="${f}">${f}</button>`).join("");
+$("f_flv").innerHTML=FLAVORS.map(f=>`<button class="chip" type="button" aria-pressed="${f==="팥"}" data-f="${f}">${f}</button>`).join("");
+$("flv").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const f=b.dataset.f;F.flv.has(f)?F.flv.delete(f):F.flv.add(f);b.setAttribute("aria-pressed",F.flv.has(f));render()});
+$("f_flv").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+$("q").addEventListener("input",e=>{F.q=e.target.value;render()});
+$("gu").addEventListener("change",e=>{F.gu=e.target.value;zg=F.gu;$("fgu").value=F.gu;selId=null;render()});
+$("sort").addEventListener("change",e=>{F.sort=e.target.value;savePref();render()});
+$("onlyOk").addEventListener("click",e=>{F.ok=!F.ok;e.currentTarget.setAttribute("aria-pressed",F.ok);if(F.ok&&!stalls.some(s=>s.vt&&s.vsale!==false))toast("아직 운영자가 판매를 확인한 가게가 없어요");render()});
+$("cardOk").addEventListener("click",e=>{F.card=!F.card;e.currentTarget.setAttribute("aria-pressed",F.card);render()});
+$("tvOk").addEventListener("click",e=>{F.tv=!F.tv;e.currentTarget.setAttribute("aria-pressed",F.tv);render()});
+$("favOk").addEventListener("click",e=>{F.fav=!F.fav;e.currentTarget.setAttribute("aria-pressed",F.fav);if(F.fav&&!fav.size)toast("가게 카드의 ☆를 눌러 즐겨찾기에 담아 보세요");render()});
+/* 전체 초기화: 검색·맛·결제·TV·즐겨찾기 필터, 구, 내 위치(역·GPS·찍은 위치), 반경, 정렬을 처음 상태로 */
+function resetAll(){F.q="";$("q").value="";F.flv.clear();for(const b of $("flv").children)b.setAttribute("aria-pressed","false");F.ok=F.card=F.tv=F.fav=false;for(const id of ["onlyOk","cardOk","tvOk","favOk"])$(id).setAttribute("aria-pressed","false");
+  F.gu="";zg="";$("gu").value="";$("fgu").value="";$("stn").value="";selId=null;$("tip").hidden=true;clearMe(true);$("rad").value="3";F.sort="name";$("sort").value="name";stopPick();stopAdd();
+  try{localStorage.removeItem("bung_pref")}catch(e){}$("locMsg").innerHTML=LOCMSG;render();toast("조건·위치·반경·정렬을 처음 상태로 되돌렸어요")}
+$("fcnt").addEventListener("click",e=>{if(e.target.closest("#clr"))resetAll()});
+$("resetAll").addEventListener("click",resetAll);
+function savePref(){try{localStorage.setItem("bung_pref",JSON.stringify({rad:$("rad").value,sort:F.sort}))}catch(e){}}
+
+/* ---- 내 위치 · 구 · 역 ---- */
+const LOCMSG=$("locMsg").innerHTML;
+$("stn").innerHTML+=STN.slice().sort((a,b)=>a[0].localeCompare(b[0],"ko")).map(s=>`<option value="${s[0]}">${s[0]}</option>`).join("");
+function goMap(){const m=document.querySelector(".mapbox");m&&m.scrollIntoView({block:"start",behavior:"smooth"})}
+function setMe(lat,lng,label){me={lat,lng,label};F.sort="dist";$("sort").value="dist";F.gu="";zg="";$("gu").value="";$("fgu").value="";
+  const r=+$("rad").value,n=stalls.filter(s=>km(me,s)<=(r||99)).length,near=stalls.slice().sort((a,b)=>km(me,a)-km(me,b))[0];
+  $("locMsg").textContent=`${label} 기준 · ${r?fmtD(r)+" 안에 ":""}${n}곳, 가까운 순으로 보여드려요`+(near&&r&&!n?` · 가장 가까운 곳은 ${near.name} (${fmtD(km(me,near))})`:"");
+  try{localStorage.setItem("bung_me",JSON.stringify(me))}catch(e){}savePref();render();goMap()}
+function clearMe(silent){me=null;try{localStorage.removeItem("bung_me")}catch(e){}$("stn").value="";if(F.sort==="dist"){F.sort="name";$("sort").value="name"}savePref();if(!silent){$("locMsg").innerHTML=LOCMSG;render()}}
+$("meClr").addEventListener("click",()=>{clearMe();toast("내 위치를 지웠어요")});
+$("fgu").addEventListener("change",e=>{const g=e.target.value;if(!g)return;zoomTo(g);const n=stalls.filter(s=>s.gu===g).length;$("locMsg").textContent=`${g} 붕어빵 ${n}곳을 지도에 펼쳤어요. 붕어빵을 누르면 자세히 보여요.`;goMap()});
+$("gpsBtn").addEventListener("click",()=>{
+  const fail=t=>{$("locMsg").innerHTML=esc(t)+" 위의 <b>구로 찾기</b>나 <b>역으로 찾기</b>로 바로 찾을 수 있어요.";$("fgu").focus()};
+  if(!navigator.geolocation||!isSecureContext){fail("이 화면에서는 위치를 쓸 수 없어요.");return}
+  $("locMsg").textContent="위치를 찾는 중…";
+  navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;
+      if(la<37.40||la>37.73||lo<126.74||lo>127.22){fail("현재 위치가 서울 밖이에요.");return}
+      setMe(la,lo,"현재 위치")},
+    err=>fail(err&&err.code===1?"위치 권한이 꺼져 있어요. (휴대폰 설정에서 켤 수 있어요)":"위치를 찾지 못했어요."),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})});
+function stopPick(){picking=false;$("fig").classList.remove("adding");$("pickBtn").textContent="지도에서 내 위치 찍기";hideToast()}
+$("pickBtn").addEventListener("click",()=>{if(picking){stopPick();return}stopAdd();picking=true;$("fig").classList.add("adding");$("pickBtn").textContent="찍기 취소";toast("지도에서 지금 있는 곳을 눌러 주세요",1);goMap()});
+$("stn").addEventListener("change",e=>{const s=STN.find(x=>x[0]===e.target.value);if(s)setMe(s[1],s[2],s[0])});
+$("rad").addEventListener("change",()=>{savePref();if(me){const r=+$("rad").value;$("locMsg").textContent=`${me.label} 기준`+(r?` · ${fmtD(r)} 안에 ${stalls.filter(s=>km(me,s)<=r).length}곳`:" · 반경 제한 없음")}render()});
+try{const pf=JSON.parse(localStorage.getItem("bung_pref")||"null");if(pf){if(pf.rad!=null&&[...$("rad").options].some(o=>o.value===pf.rad))$("rad").value=pf.rad;if(pf.sort){F.sort=pf.sort;$("sort").value=pf.sort}}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem("bung_me")||"null");if(m&&isFinite(m.lat)){me=m;if(F.sort==="name"){F.sort="dist";$("sort").value="dist"}$("locMsg").textContent=`${m.label} 기준 (지난번 위치) · 바꾸려면 위 버튼이나 구·역을 고르세요`}}catch(e){}
+
+/* ---- 새 가게 제보 ---- */
+function stopAdd(keepPt){adding=false;$("fig").classList.remove("adding");$("addBtn").textContent="+ 가게 제보하기";if(!keepPt){addPt=null}hideToast()}
+$("addBtn").addEventListener("click",()=>{
+  if(adding){stopAdd();draw();return}stopPick();adding=true;$("fig").classList.add("adding");$("addBtn").textContent="제보 취소";
+  toast("지도에서 가게 위치를 눌러 주세요",1);goMap()});
+function openForm(gu){$("f_gu").value=gu;$("pos").textContent=`찍은 위치: ${gu} 부근. 네이버지도 등에서 확인한 정확한 좌표가 있으면 고쳐 넣으세요.`;$("f_lat").value=addPt.lat.toFixed(5);$("f_lng").value=addPt.lng.toFixed(5);
+  try{$("dlg").showModal()}catch(e){$("dlg").setAttribute("open","")}setTimeout(()=>$("f_name").focus(),50)}
+function closeForm(){$("dlg").close?.();$("dlg").removeAttribute("open");addPt=null;$("addForm").reset();for(const b of $("f_flv").children)b.setAttribute("aria-pressed",b.dataset.f==="팥");hideToast();draw()}
+$("cancel").addEventListener("click",closeForm);
+$("dlg").addEventListener("cancel",()=>{addPt=null;hideToast();setTimeout(draw)});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();if(!addPt)return;
+  const s={name:$("f_name").value.trim(),gu:$("f_gu").value,spot:$("f_spot").value.trim(),lat:+(+$("f_lat").value).toFixed(5),lng:+(+$("f_lng").value).toFixed(5),
+    flavors:[...$("f_flv").children].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.f),
+    price:$("f_price").value.trim(),hours:$("f_hours").value.trim(),pay:$("f_pay").value,note:$("f_note").value.trim(),created:Date.now()};
+  if(!s.name)return;if(!(s.lat>37.4&&s.lat<37.73&&s.lng>126.74&&s.lng<127.22)){toast("서울 안의 좌표를 넣어 주세요 (위도 37.4~37.7, 경도 126.7~127.2)");return}
+  const id="st"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  stalls.push({...s,id,mine:true});saveLocal();selId=id;closeForm();render();
+  openRep({...s,id,isNew:true},"new")});
+
+/* ---- 저장 (이 기기 안) ---- */
+function addCheck(id,kind,quiet){const by=localId();checks=checks.filter(c=>!(c.stall===id&&c.by===by));checks.push({stall:id,kind,at:Date.now(),by});saveLocal();render();if(!quiet)toast("내 기기에 기록했어요")}
+function removeStall(id){stalls=stalls.filter(s=>s.id!==id);saveLocal();selId=null;render()}
+function localId(){try{let v=localStorage.getItem("bung_uid");if(!v){v="u"+Math.random().toString(36).slice(2,10);localStorage.setItem("bung_uid",v)}return v}catch(e){return"local"}}
+function saveLocal(){try{localStorage.setItem("bung_local",JSON.stringify({stalls:stalls.filter(s=>s.mine),checks}))}catch(e){}}
+function loadLocal(){stalls=SAMPLE.map(norm);checks=[];try{const d=JSON.parse(localStorage.getItem("bung_local")||"null");if(d){if(Array.isArray(d.stalls))stalls=stalls.concat(d.stalls.filter(s=>s&&s.mine&&!/^(s\d+|src\d+)$/.test(s.id)).map(norm));if(Array.isArray(d.checks))checks=d.checks.filter(c=>c&&!/^s\d+$/.test(c.stall))}}catch(e){}}
+
+loadLocal();
+$("mode").textContent=`가게 ${SAMPLE.length}곳이 들어 있어요. 즐겨찾기와 내 기록은 이 기기에만 저장되고, 제보는 ‘제보 내용 복사’로 보내 주세요.`;
+render();
+/* 공유 링크(?s=번호)로 들어오면 그 가게를 바로 보여줌 */
+{const sid=new URLSearchParams(location.search).get("s");if(sid&&stalls.some(x=>x.id===sid)){select(sid,true);setTimeout(goMap,300)}}
+
+/* ---- 앱 설치·오프라인 ---- */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update&&r.update()).catch(()=>{}));
+  let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)toast("새 버전으로 업데이트했어요");had=true})}
+let deferred=null;const ib=$("installBtn");
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(standalone)$("install").hidden=true;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)ib.hidden=false});
+ib.addEventListener("click",async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;ib.hidden=true}});
+window.addEventListener("appinstalled",()=>{ib.hidden=true;toast("홈 화면에 붕어빵 지도를 설치했어요")});
+}
+</script>
+</body>
+</html>
